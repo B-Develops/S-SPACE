@@ -1,102 +1,209 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create your account · S-SPACE</title>
-  <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="onboarding.css?v=7">
-</head>
-<body>
-  <header class="site-header shell">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
-    <a class="quiet-link" href="role-selection.html">Change role</a>
-  </header>
-  <main class="shell auth-layout">
-    <aside class="auth-aside">
-      <p class="eyebrow">A clear start</p>
-      <h2>Your school community is one step closer.</h2>
-      <p class="lead">Create your secure account to continue. Your role determines what happens next.</p>
-      <div class="feature"><span class="feature-mark" aria-hidden="true">✓</span><div><strong>One account for your school day</strong><small>Use the same sign-in to return whenever you need.</small></div></div>
-    </aside>
-    <section class="auth-card" aria-labelledby="page-title">
-      <p class="eyebrow">Create an account</p>
-      <h1 id="page-title">Welcome to S-SPACE</h1>
-      <p class="lead">A few details are all we need to get started.</p>
-      <p class="role-pill" id="roleBadge"></p>
-      <div id="message" class="message" role="alert" aria-live="polite" hidden></div>
-      <form id="signupForm" novalidate>
-        <div class="field-grid">
-          <div class="field"><label for="firstName">First name <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="firstName" name="first_name" autocomplete="given-name" required></div>
-          <div class="field"><label for="lastName">Last name <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="lastName" name="last_name" autocomplete="family-name" required></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create your account · S-SPACE</title>
+    <script src="theme.js?v=2"></script>
+    <link rel="stylesheet" href="onboarding.css?v=7" />
+  </head>
+  <body>
+    <header class="site-header shell">
+      <a class="brand" href="index.html"
+        ><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a
+      >
+      <a class="quiet-link" href="role-selection.html">Change role</a>
+    </header>
+    <main class="shell auth-layout">
+      <aside class="auth-aside">
+        <p class="eyebrow">A clear start</p>
+        <h2>Your school community is one step closer.</h2>
+        <p class="lead">
+          Create your secure account to continue. Your role determines what
+          happens next.
+        </p>
+        <div class="feature">
+          <span class="feature-mark" aria-hidden="true">✓</span>
+          <div>
+            <strong>One account for your school day</strong
+            ><small>Use the same sign-in to return whenever you need.</small>
+          </div>
         </div>
-        <div class="field"><label for="email">Email address <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="you@school.com" required></div>
-        <div class="field"><label for="password">Password <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="passwordHint" required><small id="passwordHint" class="field-hint">Use at least 8 characters.</small></div>
-        <div class="field"><label for="confirmPassword">Confirm password <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="confirmPassword" name="confirm_password" type="password" autocomplete="new-password" required></div>
-        <button class="button full" id="submitButton" type="submit">Create account</button>
-      </form>
-      <p class="form-foot">Already have an account? <a href="login.html">Sign in</a></p>
-    </section>
-  </main>
-  <script>
-    const API_URL = "http://localhost:8001";
-    const roles = {
-      school: "School administrator",
-      teacher: "Teacher",
-      student: "Student"
-    };
-    const role = localStorage.getItem("selectedRole");
-    const message = document.getElementById("message");
-    const form = document.getElementById("signupForm");
+      </aside>
+      <section class="auth-card" aria-labelledby="page-title">
+        <p class="eyebrow">Create an account</p>
+        <h1 id="page-title">Welcome to S-SPACE</h1>
+        <p class="lead">A few details are all we need to get started.</p>
+        <p class="role-pill" id="roleBadge"></p>
+        <div
+          id="message"
+          class="message"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></div>
+        <form id="signupForm" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="firstName"
+                >First name
+                <span class="required" aria-hidden="true">*</span></label
+              ><input
+                class="form-control"
+                id="firstName"
+                name="first_name"
+                autocomplete="given-name"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="lastName"
+                >Last name
+                <span class="required" aria-hidden="true">*</span></label
+              ><input
+                class="form-control"
+                id="lastName"
+                name="last_name"
+                autocomplete="family-name"
+                required
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label for="email"
+              >Email address
+              <span class="required" aria-hidden="true">*</span></label
+            ><input
+              class="form-control"
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@school.com"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="password"
+              >Password
+              <span class="required" aria-hidden="true">*</span></label
+            ><input
+              class="form-control"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              aria-describedby="passwordHint"
+              required
+            /><small id="passwordHint" class="field-hint"
+              >Use at least 8 characters.</small
+            >
+          </div>
+          <div class="field">
+            <label for="confirmPassword"
+              >Confirm password
+              <span class="required" aria-hidden="true">*</span></label
+            ><input
+              class="form-control"
+              id="confirmPassword"
+              name="confirm_password"
+              type="password"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <button class="button full" id="submitButton" type="submit">
+            Create account
+          </button>
+        </form>
+        <p class="form-foot">
+          Already have an account? <a href="login.html">Sign in</a>
+        </p>
+      </section>
+    </main>
+    <script>
+      const API_URL = "http://localhost:8001";
+      const roles = {
+        school: "School administrator",
+        teacher: "Teacher",
+        student: "Student",
+      };
+      const role = localStorage.getItem("selectedRole");
+      const message = document.getElementById("message");
+      const form = document.getElementById("signupForm");
 
-    if (!roles[role]) window.location.replace("role-selection.html");
-    document.getElementById("roleBadge").textContent = roles[role] || "Choose a role";
+      if (!roles[role]) window.location.replace("role-selection.html");
+      document.getElementById("roleBadge").textContent =
+        roles[role] || "Choose a role";
 
-    function showMessage(text, kind) {
-      message.textContent = text;
-      message.className = "message " + kind;
-      message.hidden = false;
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      message.hidden = true;
-      if (!form.reportValidity()) return;
-      const password = form.elements.password.value;
-      if (password !== form.elements.confirm_password.value) {
-        showMessage("Those passwords do not match. Please check and try again.", "error");
-        form.elements.confirm_password.focus();
-        return;
+      function showMessage(text, kind) {
+        message.textContent = text;
+        message.className = "message " + kind;
+        message.hidden = false;
       }
 
-      const button = document.getElementById("submitButton");
-      button.disabled = true;
-      button.textContent = "Creating your account…";
-      try {
-        const response = await fetch(API_URL + "/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            first_name: form.elements.first_name.value.trim(),
-            last_name: form.elements.last_name.value.trim(),
-            email: form.elements.email.value.trim(),
-            password,
-            confirm_password: form.elements.confirm_password.value,
-            role
-          })
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.detail || "We couldn't create your account. Please try again.");
-        if (data.access_token) localStorage.setItem("token", data.access_token);
-        if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
-        showMessage("Your account is ready. Taking you to the next step…", "success");
-        window.location.assign(role === "school" ? "school-wizard.html" : role === "student" ? "student-onboarding.html" : "dashboard.html");
-      } catch (error) {
-        showMessage(error.message || "Unable to reach S-SPACE. Check your connection and try again.", "error");
-        button.disabled = false;
-        button.textContent = "Create account";
-      }
-    });
-  </script>
-</body>
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.hidden = true;
+        if (!form.reportValidity()) return;
+        const password = form.elements.password.value;
+        if (password !== form.elements.confirm_password.value) {
+          showMessage(
+            "Those passwords do not match. Please check and try again.",
+            "error",
+          );
+          form.elements.confirm_password.focus();
+          return;
+        }
+
+        const button = document.getElementById("submitButton");
+        button.disabled = true;
+        button.textContent = "Creating your account…";
+        try {
+          const response = await fetch(API_URL + "/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              first_name: form.elements.first_name.value.trim(),
+              last_name: form.elements.last_name.value.trim(),
+              email: form.elements.email.value.trim(),
+              password,
+              confirm_password: form.elements.confirm_password.value,
+              role,
+            }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok)
+            throw new Error(
+              data.detail ||
+                "We couldn't create your account. Please try again.",
+            );
+          if (data.access_token)
+            localStorage.setItem("token", data.access_token);
+          if (data.user)
+            localStorage.setItem("user", JSON.stringify(data.user));
+          showMessage(
+            "Your account is ready. Taking you to the next step…",
+            "success",
+          );
+          window.location.assign(
+            role === "school"
+              ? "school-wizard.html"
+              : role === "student"
+                ? "student-onboarding.html"
+                : "dashboard.html",
+          );
+        } catch (error) {
+          showMessage(
+            error.message ||
+              "Unable to reach S-SPACE. Check your connection and try again.",
+            "error",
+          );
+          button.disabled = false;
+          button.textContent = "Create account";
+        }
+      });
+    </script>
+  </body>
 </html>

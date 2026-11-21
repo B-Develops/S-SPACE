@@ -1,312 +1,640 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Set up your school · S-SPACE</title>
-  <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="onboarding.css?v=7">
-</head>
-<body>
-  <header class="site-header shell">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
-    <a class="quiet-link" href="login.html" id="accountLink">Account</a>
-  </header>
-  <main class="shell wizard-wrap">
-    <div class="wizard-heading">
-      <div>
-        <p class="eyebrow">School administrator setup</p>
-        <h1>Tell us about your school</h1>
-        <p class="muted">Your progress is saved as you go. You can return to this application later.</p>
-      </div>
-      <span class="role-pill">School administrator</span>
-    </div>
-    <section class="wizard-card" aria-label="School application">
-      <div class="progress-track" id="progress" role="progressbar" aria-label="Application progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"></div>
-      <p class="step-count" id="stepCount">Step 1 of 5</p>
-      <div id="message" class="message" role="alert" aria-live="polite" tabindex="-1" hidden></div>
-      <form id="wizardForm" novalidate>
-        <section class="wizard-step" data-step="1" aria-labelledby="step1-title">
-          <h2 id="step1-title" tabindex="-1">School information</h2>
-          <p>Start with the details your community will recognize.</p>
-          <div class="field"><label for="name">School name <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="name" name="name" autocomplete="organization" required></div>
-          <div class="field-grid">
-            <div class="field"><label for="school_type">School type <span class="required" aria-hidden="true">*</span></label><select class="form-control" id="school_type" name="school_type" required><option value="">Choose a type</option><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="both">Primary and secondary</option></select></div>
-            <div class="field"><label for="ownership_type">Ownership <span class="required" aria-hidden="true">*</span></label><select class="form-control" id="ownership_type" name="ownership_type" required><option value="">Choose ownership</option><option value="private">Private</option><option value="public">Public</option></select></div>
-            <div class="field"><label for="registration_number">Registration number</label><input class="form-control" id="registration_number" name="registration_number"></div>
-            <div class="field"><label for="school_email">School email</label><input class="form-control" id="school_email" name="school_email" type="email" autocomplete="email" placeholder="office@school.com"></div>
-            <div class="field"><label for="school_phone">School phone</label><input class="form-control" id="school_phone" name="school_phone" type="tel" autocomplete="tel"></div>
-            <div class="field"><label for="website">Website</label><input class="form-control" id="website" name="website" type="url" placeholder="https://"></div>
-          </div>
-        </section>
-        <section class="wizard-step" data-step="2" aria-labelledby="step2-title" hidden>
-          <h2 id="step2-title" tabindex="-1">School location</h2>
-          <p>Where is your school based? We use this to identify your application.</p>
-          <div class="field-grid">
-            <div class="field"><label for="country">Country <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="country" name="country" value="Nigeria" required></div>
-            <div class="field"><label for="state">State or region <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="state" name="state" required></div>
-            <div class="field"><label for="lga">LGA or district <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="lga" name="lga" required></div>
-            <div class="field"><label for="city">City or town <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="city" name="city" required></div>
-            <div class="field" style="grid-column:1/-1"><label for="address">Street address</label><textarea class="form-control" id="address" name="address" autocomplete="street-address"></textarea></div>
-          </div>
-        </section>
-        <section class="wizard-step" data-step="3" aria-labelledby="step3-title" hidden>
-          <h2 id="step3-title" tabindex="-1">Academic structure</h2>
-          <p>We’ll help configure the school year, levels, classes and subjects after your application is reviewed.</p>
-          <div class="notice">No academic settings are required at this stage. Your school can tailor these once its S-SPACE account is approved.</div>
-        </section>
-        <section class="wizard-step" data-step="4" aria-labelledby="step4-title" hidden>
-          <h2 id="step4-title" tabindex="-1">Your connection to the school</h2>
-          <p>Help us understand who is submitting this school application.</p>
-          <div class="field"><label for="position">Your position <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="position" name="position" placeholder="For example, Head teacher" required></div>
-          <div class="field"><label for="relationship">Relationship to the school <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="relationship" name="relationship" placeholder="For example, School owner" required></div>
-          <div class="notice">Supporting-document upload is not available yet. No file is being uploaded or attached to this application.</div>
-        </section>
-        <section class="wizard-step" data-step="5" aria-labelledby="step5-title" hidden>
-          <h2 id="step5-title" tabindex="-1">Review your application</h2>
-          <p>Check these details before you submit for review.</p>
-          <dl class="summary" id="review"></dl>
-          <div class="notice" style="margin-top:16px">After submission, S-SPACE will review your school application. You’ll receive a reference number to keep.</div>
-        </section>
-        <div class="wizard-actions">
-          <button class="button secondary" id="prevButton" type="button">Back</button>
-          <button class="button" id="nextButton" type="button">Continue</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Set up your school · S-SPACE</title>
+    <script src="theme.js?v=2"></script>
+    <link rel="stylesheet" href="onboarding.css?v=7" />
+  </head>
+  <body>
+    <header class="site-header shell">
+      <a class="brand" href="index.html"
+        ><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a
+      >
+      <a class="quiet-link" href="login.html" id="accountLink">Account</a>
+    </header>
+    <main class="shell wizard-wrap">
+      <div class="wizard-heading">
+        <div>
+          <p class="eyebrow">School administrator setup</p>
+          <h1>Tell us about your school</h1>
+          <p class="muted">
+            Your progress is saved as you go. You can return to this application
+            later.
+          </p>
         </div>
-      </form>
-    </section>
-  </main>
-  <script>
-    const API_URL = "http://localhost:8001";
-    const STEP_COUNT = 5;
-    const fieldIds = [
-      "name", "school_type", "ownership_type", "registration_number", "school_email", "school_phone", "website",
-      "country", "state", "lga", "city", "address", "position", "relationship"
-    ];
-    const stepFields = {
-      1: ["name", "school_type", "ownership_type", "registration_number", "school_email", "school_phone", "website"],
-      2: ["country", "state", "lga", "city", "address"],
-      4: ["position", "relationship"]
-    };
-    const labels = {
-      name: "School name", school_type: "School type", ownership_type: "Ownership",
-      registration_number: "Registration number", school_email: "School email",
-      school_phone: "School phone", website: "Website", country: "Country",
-      state: "State or region", lga: "LGA or district", city: "City or town",
-      address: "Street address", position: "Your position",
-      relationship: "Relationship to the school"
-    };
-    const form = document.getElementById("wizardForm");
-    const message = document.getElementById("message");
-    const progress = document.getElementById("progress");
-    const nextButton = document.getElementById("nextButton");
-    const user = JSON.parse(localStorage.getItem("user") || "null");
-    const token = localStorage.getItem("token");
-    const userId = user && user.id ? user.id : "current";
-    const appKey = "schoolApplication:" + userId;
-    const dataKey = "schoolApplicationData:" + userId;
-    let appId = localStorage.getItem(appKey) || (localStorage.getItem("appId") && !localStorage.getItem("schoolApplicationOwner") ? localStorage.getItem("appId") : "");
-    let values = JSON.parse(localStorage.getItem(dataKey) || "{}");
-    let currentStep = Math.min(STEP_COUNT, Math.max(1, Number(new URLSearchParams(location.search).get("step")) || 1));
-    let isSubmitting = false;
-    let applicationReady = false;
-
-    function showMessage(text, kind) {
-      message.textContent = text;
-      message.className = "message " + kind;
-      message.hidden = false;
-      message.focus();
-    }
-
-    function readValues() {
-      fieldIds.forEach((id) => {
-        const element = document.getElementById(id);
-        if (element) values[id] = element.value.trim();
-      });
-      localStorage.setItem(dataKey, JSON.stringify(values));
-    }
-
-    function applyValues(data) {
-      values = { ...(data || {}), ...values };
-      fieldIds.forEach((id) => {
-        const element = document.getElementById(id);
-        if (element && values[id] != null) element.value = values[id];
-      });
-      localStorage.setItem(dataKey, JSON.stringify(values));
-    }
-
-    function updateReview() {
-      const entries = [
-        ["School details", [["School name", values.name], ["School type", values.school_type], ["Ownership", values.ownership_type], ["Registration number", values.registration_number], ["School email", values.school_email], ["School phone", values.school_phone], ["Website", values.website]]],
-        ["Location", [["Country", values.country], ["State or region", values.state], ["LGA or district", values.lga], ["City or town", values.city], ["Street address", values.address]]],
-        ["Applicant", [["Your position", values.position], ["Relationship to the school", values.relationship]]]
+        <span class="role-pill">School administrator</span>
+      </div>
+      <section class="wizard-card" aria-label="School application">
+        <div
+          class="progress-track"
+          id="progress"
+          role="progressbar"
+          aria-label="Application progress"
+          aria-valuemin="1"
+          aria-valuemax="5"
+          aria-valuenow="1"
+        ></div>
+        <p class="step-count" id="stepCount">Step 1 of 5</p>
+        <div
+          id="message"
+          class="message"
+          role="alert"
+          aria-live="polite"
+          tabindex="-1"
+          hidden
+        ></div>
+        <form id="wizardForm" novalidate>
+          <section
+            class="wizard-step"
+            data-step="1"
+            aria-labelledby="step1-title"
+          >
+            <h2 id="step1-title" tabindex="-1">School information</h2>
+            <p>Start with the details your community will recognize.</p>
+            <div class="field">
+              <label for="name"
+                >School name
+                <span class="required" aria-hidden="true">*</span></label
+              ><input
+                class="form-control"
+                id="name"
+                name="name"
+                autocomplete="organization"
+                required
+              />
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="school_type"
+                  >School type
+                  <span class="required" aria-hidden="true">*</span></label
+                ><select
+                  class="form-control"
+                  id="school_type"
+                  name="school_type"
+                  required
+                >
+                  <option value="">Choose a type</option>
+                  <option value="primary">Primary</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="both">Primary and secondary</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ownership_type"
+                  >Ownership
+                  <span class="required" aria-hidden="true">*</span></label
+                ><select
+                  class="form-control"
+                  id="ownership_type"
+                  name="ownership_type"
+                  required
+                >
+                  <option value="">Choose ownership</option>
+                  <option value="private">Private</option>
+                  <option value="public">Public</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="registration_number">Registration number</label
+                ><input
+                  class="form-control"
+                  id="registration_number"
+                  name="registration_number"
+                />
+              </div>
+              <div class="field">
+                <label for="school_email">School email</label
+                ><input
+                  class="form-control"
+                  id="school_email"
+                  name="school_email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="office@school.com"
+                />
+              </div>
+              <div class="field">
+                <label for="school_phone">School phone</label
+                ><input
+                  class="form-control"
+                  id="school_phone"
+                  name="school_phone"
+                  type="tel"
+                  autocomplete="tel"
+                />
+              </div>
+              <div class="field">
+                <label for="website">Website</label
+                ><input
+                  class="form-control"
+                  id="website"
+                  name="website"
+                  type="url"
+                  placeholder="https://"
+                />
+              </div>
+            </div>
+          </section>
+          <section
+            class="wizard-step"
+            data-step="2"
+            aria-labelledby="step2-title"
+            hidden
+          >
+            <h2 id="step2-title" tabindex="-1">School location</h2>
+            <p>
+              Where is your school based? We use this to identify your
+              application.
+            </p>
+            <div class="field-grid">
+              <div class="field">
+                <label for="country"
+                  >Country
+                  <span class="required" aria-hidden="true">*</span></label
+                ><input
+                  class="form-control"
+                  id="country"
+                  name="country"
+                  value="Nigeria"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="state"
+                  >State or region
+                  <span class="required" aria-hidden="true">*</span></label
+                ><input class="form-control" id="state" name="state" required />
+              </div>
+              <div class="field">
+                <label for="lga"
+                  >LGA or district
+                  <span class="required" aria-hidden="true">*</span></label
+                ><input class="form-control" id="lga" name="lga" required />
+              </div>
+              <div class="field">
+                <label for="city"
+                  >City or town
+                  <span class="required" aria-hidden="true">*</span></label
+                ><input class="form-control" id="city" name="city" required />
+              </div>
+              <div class="field" style="grid-column: 1/-1">
+                <label for="address">Street address</label
+                ><textarea
+                  class="form-control"
+                  id="address"
+                  name="address"
+                  autocomplete="street-address"
+                ></textarea>
+              </div>
+            </div>
+          </section>
+          <section
+            class="wizard-step"
+            data-step="3"
+            aria-labelledby="step3-title"
+            hidden
+          >
+            <h2 id="step3-title" tabindex="-1">Academic structure</h2>
+            <p>
+              We’ll help configure the school year, levels, classes and subjects
+              after your application is reviewed.
+            </p>
+            <div class="notice">
+              No academic settings are required at this stage. Your school can
+              tailor these once its S-SPACE account is approved.
+            </div>
+          </section>
+          <section
+            class="wizard-step"
+            data-step="4"
+            aria-labelledby="step4-title"
+            hidden
+          >
+            <h2 id="step4-title" tabindex="-1">
+              Your connection to the school
+            </h2>
+            <p>Help us understand who is submitting this school application.</p>
+            <div class="field">
+              <label for="position"
+                >Your position
+                <span class="required" aria-hidden="true">*</span></label
+              ><input
+                class="form-control"
+                id="position"
+                name="position"
+                placeholder="For example, Head teacher"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="relationship"
+                >Relationship to the school
+                <span class="required" aria-hidden="true">*</span></label
+              ><input
+                class="form-control"
+                id="relationship"
+                name="relationship"
+                placeholder="For example, School owner"
+                required
+              />
+            </div>
+            <div class="notice">
+              Supporting-document upload is not available yet. No file is being
+              uploaded or attached to this application.
+            </div>
+          </section>
+          <section
+            class="wizard-step"
+            data-step="5"
+            aria-labelledby="step5-title"
+            hidden
+          >
+            <h2 id="step5-title" tabindex="-1">Review your application</h2>
+            <p>Check these details before you submit for review.</p>
+            <dl class="summary" id="review"></dl>
+            <div class="notice" style="margin-top: 16px">
+              After submission, S-SPACE will review your school application.
+              You’ll receive a reference number to keep.
+            </div>
+          </section>
+          <div class="wizard-actions">
+            <button class="button secondary" id="prevButton" type="button">
+              Back
+            </button>
+            <button class="button" id="nextButton" type="button">
+              Continue
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <script>
+      const API_URL = "http://localhost:8001";
+      const STEP_COUNT = 5;
+      const fieldIds = [
+        "name",
+        "school_type",
+        "ownership_type",
+        "registration_number",
+        "school_email",
+        "school_phone",
+        "website",
+        "country",
+        "state",
+        "lga",
+        "city",
+        "address",
+        "position",
+        "relationship",
       ];
-      const review = document.getElementById("review");
-      review.replaceChildren();
-      entries.forEach(([group, items]) => {
-        const heading = document.createElement("div");
-        heading.className = "summary-item wide";
-        const title = document.createElement("dt");
-        title.textContent = group;
-        const content = document.createElement("dd");
-        content.textContent = "";
-        heading.append(title, content);
-        review.appendChild(heading);
-        items.forEach(([label, value]) => {
-          const item = document.createElement("div");
-          item.className = "summary-item";
-          const term = document.createElement("dt");
-          term.textContent = label;
-          const description = document.createElement("dd");
-          description.textContent = value || "Not provided";
-          item.append(term, description);
-          review.appendChild(item);
+      const stepFields = {
+        1: [
+          "name",
+          "school_type",
+          "ownership_type",
+          "registration_number",
+          "school_email",
+          "school_phone",
+          "website",
+        ],
+        2: ["country", "state", "lga", "city", "address"],
+        4: ["position", "relationship"],
+      };
+      const labels = {
+        name: "School name",
+        school_type: "School type",
+        ownership_type: "Ownership",
+        registration_number: "Registration number",
+        school_email: "School email",
+        school_phone: "School phone",
+        website: "Website",
+        country: "Country",
+        state: "State or region",
+        lga: "LGA or district",
+        city: "City or town",
+        address: "Street address",
+        position: "Your position",
+        relationship: "Relationship to the school",
+      };
+      const form = document.getElementById("wizardForm");
+      const message = document.getElementById("message");
+      const progress = document.getElementById("progress");
+      const nextButton = document.getElementById("nextButton");
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      const token = localStorage.getItem("token");
+      const userId = user && user.id ? user.id : "current";
+      const appKey = "schoolApplication:" + userId;
+      const dataKey = "schoolApplicationData:" + userId;
+      let appId =
+        localStorage.getItem(appKey) ||
+        (localStorage.getItem("appId") &&
+        !localStorage.getItem("schoolApplicationOwner")
+          ? localStorage.getItem("appId")
+          : "");
+      let values = JSON.parse(localStorage.getItem(dataKey) || "{}");
+      let currentStep = Math.min(
+        STEP_COUNT,
+        Math.max(
+          1,
+          Number(new URLSearchParams(location.search).get("step")) || 1,
+        ),
+      );
+      let isSubmitting = false;
+      let applicationReady = false;
+
+      function showMessage(text, kind) {
+        message.textContent = text;
+        message.className = "message " + kind;
+        message.hidden = false;
+        message.focus();
+      }
+
+      function readValues() {
+        fieldIds.forEach((id) => {
+          const element = document.getElementById(id);
+          if (element) values[id] = element.value.trim();
         });
-      });
-    }
-
-    function setStep(step, moveFocus) {
-      currentStep = Math.min(STEP_COUNT, Math.max(1, step));
-      document.querySelectorAll(".wizard-step").forEach((section) => {
-        section.hidden = Number(section.dataset.step) !== currentStep;
-      });
-      progress.replaceChildren();
-      for (let index = 1; index <= STEP_COUNT; index++) {
-        const segment = document.createElement("span");
-        segment.className = "progress-segment" + (index < currentStep ? " done" : "");
-        segment.setAttribute("aria-hidden", "true");
-        progress.appendChild(segment);
+        localStorage.setItem(dataKey, JSON.stringify(values));
       }
-      progress.setAttribute("aria-valuenow", String(currentStep));
-      document.getElementById("stepCount").textContent = "Step " + currentStep + " of " + STEP_COUNT;
-      document.getElementById("prevButton").hidden = currentStep === 1;
-      nextButton.textContent = currentStep === STEP_COUNT ? "Submit application" : "Continue";
-      if (currentStep === STEP_COUNT) updateReview();
-      message.hidden = true;
-      if (moveFocus) document.querySelector('.wizard-step:not([hidden]) h2').focus();
-    }
 
-    function apiMessage(data) {
-      if (Array.isArray(data.detail)) return data.detail.map((issue) => issue.msg).join(" ");
-      return data.detail || data.message || "The request could not be completed.";
-    }
+      function applyValues(data) {
+        values = { ...(data || {}), ...values };
+        fieldIds.forEach((id) => {
+          const element = document.getElementById(id);
+          if (element && values[id] != null) element.value = values[id];
+        });
+        localStorage.setItem(dataKey, JSON.stringify(values));
+      }
 
-    async function request(path, options) {
-      const response = await fetch(API_URL + path, {
-        ...options,
-        headers: { ...(options && options.headers), ...(token ? { Authorization: "Bearer " + token } : {}) }
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(apiMessage(data));
-      return data;
-    }
+      function updateReview() {
+        const entries = [
+          [
+            "School details",
+            [
+              ["School name", values.name],
+              ["School type", values.school_type],
+              ["Ownership", values.ownership_type],
+              ["Registration number", values.registration_number],
+              ["School email", values.school_email],
+              ["School phone", values.school_phone],
+              ["Website", values.website],
+            ],
+          ],
+          [
+            "Location",
+            [
+              ["Country", values.country],
+              ["State or region", values.state],
+              ["LGA or district", values.lga],
+              ["City or town", values.city],
+              ["Street address", values.address],
+            ],
+          ],
+          [
+            "Applicant",
+            [
+              ["Your position", values.position],
+              ["Relationship to the school", values.relationship],
+            ],
+          ],
+        ];
+        const review = document.getElementById("review");
+        review.replaceChildren();
+        entries.forEach(([group, items]) => {
+          const heading = document.createElement("div");
+          heading.className = "summary-item wide";
+          const title = document.createElement("dt");
+          title.textContent = group;
+          const content = document.createElement("dd");
+          content.textContent = "";
+          heading.append(title, content);
+          review.appendChild(heading);
+          items.forEach(([label, value]) => {
+            const item = document.createElement("div");
+            item.className = "summary-item";
+            const term = document.createElement("dt");
+            term.textContent = label;
+            const description = document.createElement("dd");
+            description.textContent = value || "Not provided";
+            item.append(term, description);
+            review.appendChild(item);
+          });
+        });
+      }
 
-    async function prepareApplication() {
-      if (!token) {
-        showMessage("Please sign in again to continue your school application.", "error");
+      function setStep(step, moveFocus) {
+        currentStep = Math.min(STEP_COUNT, Math.max(1, step));
+        document.querySelectorAll(".wizard-step").forEach((section) => {
+          section.hidden = Number(section.dataset.step) !== currentStep;
+        });
+        progress.replaceChildren();
+        for (let index = 1; index <= STEP_COUNT; index++) {
+          const segment = document.createElement("span");
+          segment.className =
+            "progress-segment" + (index < currentStep ? " done" : "");
+          segment.setAttribute("aria-hidden", "true");
+          progress.appendChild(segment);
+        }
+        progress.setAttribute("aria-valuenow", String(currentStep));
+        document.getElementById("stepCount").textContent =
+          "Step " + currentStep + " of " + STEP_COUNT;
+        document.getElementById("prevButton").hidden = currentStep === 1;
+        nextButton.textContent =
+          currentStep === STEP_COUNT ? "Submit application" : "Continue";
+        if (currentStep === STEP_COUNT) updateReview();
+        message.hidden = true;
+        if (moveFocus)
+          document.querySelector(".wizard-step:not([hidden]) h2").focus();
+      }
+
+      function apiMessage(data) {
+        if (Array.isArray(data.detail))
+          return data.detail.map((issue) => issue.msg).join(" ");
+        return (
+          data.detail || data.message || "The request could not be completed."
+        );
+      }
+
+      async function request(path, options) {
+        const response = await fetch(API_URL + path, {
+          ...options,
+          headers: {
+            ...(options && options.headers),
+            ...(token ? { Authorization: "Bearer " + token } : {}),
+          },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(apiMessage(data));
+        return data;
+      }
+
+      async function prepareApplication() {
+        if (!token) {
+          showMessage(
+            "Please sign in again to continue your school application.",
+            "error",
+          );
+          nextButton.disabled = true;
+          return;
+        }
+        if (!user || (user.role && user.role !== "school")) {
+          showMessage(
+            "School setup is available to school administrator accounts.",
+            "error",
+          );
+          nextButton.disabled = true;
+          return;
+        }
         nextButton.disabled = true;
-        return;
-      }
-      if (!user || (user.role && user.role !== "school")) {
-        showMessage("School setup is available to school administrator accounts.", "error");
-        nextButton.disabled = true;
-        return;
-      }
-      nextButton.disabled = true;
-      try {
-        if (appId) {
-          const saved = await request("/applications/" + encodeURIComponent(appId), { method: "GET" });
-          applyValues(saved.form_data || {});
-          localStorage.setItem(appKey, appId);
-          if (saved.status && saved.status !== "draft" && saved.status !== "changes_requested") {
-            showMessage("This application has already been submitted for review. Reference: " + saved.application_reference, "success");
-            nextButton.disabled = true;
-            return;
+        try {
+          if (appId) {
+            const saved = await request(
+              "/applications/" + encodeURIComponent(appId),
+              { method: "GET" },
+            );
+            applyValues(saved.form_data || {});
+            localStorage.setItem(appKey, appId);
+            if (
+              saved.status &&
+              saved.status !== "draft" &&
+              saved.status !== "changes_requested"
+            ) {
+              showMessage(
+                "This application has already been submitted for review. Reference: " +
+                  saved.application_reference,
+                "success",
+              );
+              nextButton.disabled = true;
+              return;
+            }
+          } else {
+            const created = await request("/applications", { method: "POST" });
+            appId = created.id;
+            localStorage.setItem(appKey, appId);
+            localStorage.setItem("appId", appId);
+            localStorage.setItem("schoolApplicationOwner", userId);
           }
-        } else {
-          const created = await request("/applications", { method: "POST" });
-          appId = created.id;
-          localStorage.setItem(appKey, appId);
-          localStorage.setItem("appId", appId);
-          localStorage.setItem("schoolApplicationOwner", userId);
-        }
-        applicationReady = true;
-        nextButton.disabled = false;
-      } catch (error) {
-        showMessage(error.message || "We couldn't load your saved application.", "error");
-        nextButton.disabled = false;
-      }
-    }
-
-    function validateStep(step) {
-      const section = document.querySelector('.wizard-step[data-step="' + step + '"]');
-      if (!section) return true;
-      const required = Array.from(section.querySelectorAll("[required]"));
-      for (const field of required) {
-        if (!field.value.trim()) {
-          field.focus();
-          showMessage("Please complete " + field.labels[0].textContent.replace("*", "").trim().toLowerCase() + ".", "error");
-          return false;
-        }
-        if (!field.checkValidity()) {
-          field.focus();
-          showMessage("Please enter a valid " + field.labels[0].textContent.replace("*", "").trim().toLowerCase() + ".", "error");
-          return false;
+          applicationReady = true;
+          nextButton.disabled = false;
+        } catch (error) {
+          showMessage(
+            error.message || "We couldn't load your saved application.",
+            "error",
+          );
+          nextButton.disabled = false;
         }
       }
-      return true;
-    }
 
-    async function saveStep(step) {
-      readValues();
-      if (!stepFields[step]) return;
-      const data = {};
-      stepFields[step].forEach((field) => data[field] = values[field] || "");
-      await request("/applications/" + encodeURIComponent(appId), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ step, data })
+      function validateStep(step) {
+        const section = document.querySelector(
+          '.wizard-step[data-step="' + step + '"]',
+        );
+        if (!section) return true;
+        const required = Array.from(section.querySelectorAll("[required]"));
+        for (const field of required) {
+          if (!field.value.trim()) {
+            field.focus();
+            showMessage(
+              "Please complete " +
+                field.labels[0].textContent
+                  .replace("*", "")
+                  .trim()
+                  .toLowerCase() +
+                ".",
+              "error",
+            );
+            return false;
+          }
+          if (!field.checkValidity()) {
+            field.focus();
+            showMessage(
+              "Please enter a valid " +
+                field.labels[0].textContent
+                  .replace("*", "")
+                  .trim()
+                  .toLowerCase() +
+                ".",
+              "error",
+            );
+            return false;
+          }
+        }
+        return true;
+      }
+
+      async function saveStep(step) {
+        readValues();
+        if (!stepFields[step]) return;
+        const data = {};
+        stepFields[step].forEach(
+          (field) => (data[field] = values[field] || ""),
+        );
+        await request("/applications/" + encodeURIComponent(appId), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ step, data }),
+        });
+      }
+
+      document
+        .getElementById("prevButton")
+        .addEventListener("click", () => setStep(currentStep - 1, true));
+      nextButton.addEventListener("click", async () => {
+        if (!applicationReady) {
+          await prepareApplication();
+          return;
+        }
+        message.hidden = true;
+        if (!validateStep(currentStep)) return;
+        if (isSubmitting) return;
+        isSubmitting = true;
+        nextButton.disabled = true;
+        try {
+          if (currentStep < STEP_COUNT) {
+            await saveStep(currentStep);
+            setStep(currentStep + 1, true);
+          } else {
+            readValues();
+            const submitted = await request(
+              "/applications/" + encodeURIComponent(appId) + "/submit",
+              { method: "POST" },
+            );
+            showMessage(
+              "Application submitted. Keep this reference: " +
+                submitted.application_reference,
+              "success",
+            );
+            nextButton.textContent = "Application submitted";
+          }
+        } catch (error) {
+          showMessage(
+            error.message ||
+              "We couldn't save your progress. Please try again.",
+            "error",
+          );
+        } finally {
+          isSubmitting = false;
+          if (
+            message.classList.contains("success") &&
+            currentStep === STEP_COUNT
+          )
+            nextButton.disabled = true;
+          else nextButton.disabled = false;
+        }
       });
-    }
-
-    document.getElementById("prevButton").addEventListener("click", () => setStep(currentStep - 1, true));
-    nextButton.addEventListener("click", async () => {
-      if (!applicationReady) {
-        await prepareApplication();
-        return;
-      }
-      message.hidden = true;
-      if (!validateStep(currentStep)) return;
-      if (isSubmitting) return;
-      isSubmitting = true;
-      nextButton.disabled = true;
-      try {
-        if (currentStep < STEP_COUNT) {
-          await saveStep(currentStep);
-          setStep(currentStep + 1, true);
-        } else {
-          readValues();
-          const submitted = await request("/applications/" + encodeURIComponent(appId) + "/submit", { method: "POST" });
-          showMessage("Application submitted. Keep this reference: " + submitted.application_reference, "success");
-          nextButton.textContent = "Application submitted";
-        }
-      } catch (error) {
-        showMessage(error.message || "We couldn't save your progress. Please try again.", "error");
-      } finally {
-        isSubmitting = false;
-        if (message.classList.contains("success") && currentStep === STEP_COUNT) nextButton.disabled = true;
-        else nextButton.disabled = false;
-      }
-    });
-    form.addEventListener("input", () => {
-      readValues();
-      if (currentStep === STEP_COUNT) updateReview();
-    });
-    fieldIds.forEach((id) => {
-      const field = document.getElementById(id);
-      if (field && values[id] != null) field.value = values[id];
-    });
-    setStep(currentStep, false);
-    prepareApplication();
-  </script>
-</body>
+      form.addEventListener("input", () => {
+        readValues();
+        if (currentStep === STEP_COUNT) updateReview();
+      });
+      fieldIds.forEach((id) => {
+        const field = document.getElementById(id);
+        if (field && values[id] != null) field.value = values[id];
+      });
+      setStep(currentStep, false);
+      prepareApplication();
+    </script>
+  </body>
 </html>
