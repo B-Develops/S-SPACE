@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose your role · S-SPACE</title>
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="onboarding.css?v=7">
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
+    <a class="quiet-link" href="login.html">Already registered? Sign in</a>
+  </header>
+  <main class="shell auth-layout">
+    <section class="auth-aside">
+      <p class="eyebrow">Your school, your space</p>
+      <h2>Made for the way you contribute.</h2>
+      <p class="lead">Choose a role to get the right start. You can always sign in to an existing account instead.</p>
+      <p class="welcome-note"><span aria-hidden="true">→</span> Your selection follows you into account creation.</p>
+    </section>
+    <section>
+      <p class="eyebrow">First, a quick introduction</p>
+      <h1>How will you use S-SPACE?</h1>
+      <p class="muted">Select the role that best describes you.</p>
+      <div class="role-grid" role="group" aria-label="Choose your role">
+        <button class="role-option" type="button" data-role="school">
+          <span class="role-icon" aria-hidden="true">ADM</span>
+          <span><strong>School administrator</strong><small>Set up your school and bring your community together.</small></span>
+          <span class="role-chevron" aria-hidden="true">›</span>
+        </button>
+        <button class="role-option" type="button" data-role="teacher">
+          <span class="role-icon" aria-hidden="true">TCH</span>
+          <span><strong>Teacher</strong><small>Share lessons, set assignments and support student progress.</small></span>
+          <span class="role-chevron" aria-hidden="true">›</span>
+        </button>
+        <button class="role-option" type="button" data-role="student">
+          <span class="role-icon" aria-hidden="true">STD</span>
+          <span><strong>Student</strong><small>Find learning materials, submit work and follow your progress.</small></span>
+          <span class="role-chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <p class="form-foot">Not sure yet? <a href="login.html">Sign in to your account</a></p>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll("[data-role]").forEach((choice) => {
+      choice.addEventListener("click", () => {
+        localStorage.setItem("selectedRole", choice.dataset.role);
+        window.location.href = "signup.html";
+      });
+    });
+  </script>
+</body>
+</html>

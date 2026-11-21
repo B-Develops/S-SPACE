@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e1e9f3">
+  <title>Your S-SPACE · S-SPACE</title>
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="onboarding.css?v=7">
+  <style>
+    .dashboard-wrap { max-width: 900px; padding: 34px 0 70px; }
+    .dashboard-hero { padding: clamp(26px, 6vw, 52px); border-radius: 22px; background: var(--warm); }
+    .dashboard-hero h1 { font-size: clamp(32px, 5vw, 46px); }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+    .dashboard-card { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+    .dashboard-card h2 { font-size: 21px; }
+    .dashboard-card p:last-child { margin-bottom: 0; }
+    .dashboard-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .dashboard-tools { margin-top: 24px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .dashboard-tools summary { padding: 16px 18px; color: var(--muted); font-weight: 650; cursor: pointer; }
+    .dashboard-tools-content { padding: 0 18px 18px; }
+    .tool-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tool-buttons .button { min-height: 40px; padding: 0 13px; font-size: 13px; }
+    .api-result { max-height: 280px; margin-top: 14px; overflow: auto; padding: 14px; border-radius: 9px; color: var(--ink); background: #f4f6fa; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+    .student-workspace { margin-top:24px; }
+    .student-nav { position:fixed; z-index:20; right:50%; bottom:max(12px, env(safe-area-inset-bottom)); display:grid; width:min(560px, calc(100% - 28px)); grid-template-columns:repeat(5, minmax(0, 1fr)); gap:5px; padding:7px; transform:translateX(50%); border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:0 12px 35px rgba(20, 33, 61, .17); }
+    .student-nav button { display:flex; min-width:0; min-height:50px; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:5px 4px; border:0; border-radius:10px; color:var(--muted); background:transparent; font-size:11px; font-weight:650; cursor:pointer; }
+    .student-nav button:hover { background:var(--paper); }
+    .student-nav button[aria-current="page"] { color:var(--teal); background:color-mix(in srgb, var(--teal) 8%, var(--surface)); }
+    .student-nav-icon { font-size:10px; font-weight:800; }
+    .student-panel { margin-top:18px; }
+    .student-panel[hidden] { display:none; }
+    .student-workspace { overflow-x:hidden; }
+    .student-panel.scene-enter-from-right { animation:student-scene-in-right .26s ease both; }
+    .student-panel.scene-enter-from-left { animation:student-scene-in-left .26s ease both; }
+    .student-panel.scene-exit-to-left { animation:student-scene-out-left .26s ease both; }
+    .student-panel.scene-exit-to-right { animation:student-scene-out-right .26s ease both; }
+    @keyframes student-scene-in-right { from { opacity:0; transform:translateX(36px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes student-scene-in-left { from { opacity:0; transform:translateX(-36px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes student-scene-out-left { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(-36px); } }
+    @keyframes student-scene-out-right { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(36px); } }
+    @media (prefers-reduced-motion: reduce) { .student-panel.scene-enter-from-right,.student-panel.scene-enter-from-left,.student-panel.scene-exit-to-left,.student-panel.scene-exit-to-right { animation:none; } }
+    .student-overview-hero { padding:clamp(24px, 5vw, 42px); border-radius:20px; background:var(--warm); }
+    .student-overview-card { margin-top:16px; padding:22px; border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:var(--card-shadow); }
+    .student-empty { padding:22px; border:1px dashed var(--line); border-radius:14px; color:var(--muted); background:var(--surface); }
+    .student-feed-view { display:grid; width:100%; max-width:760px; gap:13px; margin:0 auto; }
+    .student-feed-heading { padding:2px 2px 5px; }
+    .student-feed-heading h2 { margin:0; font-size:clamp(26px, 4vw, 34px); letter-spacing:-.04em; }
+    .student-feed-heading p:last-child { margin:5px 0 0; color:var(--muted); font-size:13px; }
+    .student-feed-tabs { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--line); background:var(--surface); }
+    .student-feed-tabs button { min-height:48px; border:0; border-bottom:3px solid transparent; color:var(--muted); background:transparent; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .student-feed-tabs button[aria-selected="true"] { border-bottom-color:var(--teal); color:var(--ink); }
+    .student-feed-stream { display:grid; gap:10px; }
+    .student-feed-card { padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--card-shadow); }
+    .student-feed-post-head { display:flex; align-items:flex-start; gap:11px; }
+    .student-feed-avatar { display:grid; width:42px; height:42px; flex:0 0 auto; place-items:center; border-radius:50%; color:var(--blue-dark); background:color-mix(in srgb, var(--blue) 12%, var(--surface)); font-size:13px; font-weight:800; }
+    .student-feed-identity { min-width:0; flex:1; }
+    .student-feed-identity strong { font-size:13px; }
+    .student-feed-meta { margin-top:2px; color:var(--muted); font-size:12px; }
+    .student-feed-body { margin:12px 0 0 53px; color:var(--ink); font-size:14px; line-height:1.65; }
+    .student-feed-empty { padding:22px; border:1px dashed var(--line); border-radius:14px; color:var(--muted); background:var(--surface); text-align:center; }
+    .student-feed-link { margin:10px 0 0 53px; }
+    .demo-label { display:inline-flex; align-items:center; min-height:23px; padding:2px 8px; border-radius:999px; color:var(--blue-dark); background:color-mix(in srgb, var(--blue) 11%, var(--surface)); font-size:10px; font-weight:750; letter-spacing:.04em; text-transform:uppercase; }
+    .student-scene-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+    .student-scene-heading h2 { margin-bottom:5px; }
+    .student-scene-heading p { margin-bottom:0; color:var(--muted); }
+    .learning-list { display:grid; gap:12px; }
+    .subject-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .subject-card { display:flex; min-height:100px; align-items:center; gap:14px; padding:18px; border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--surface); box-shadow:var(--card-shadow); text-align:left; cursor:pointer; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+    .subject-card:hover { transform:translateY(-2px); border-color:var(--teal); box-shadow:var(--shadow); }
+    .subject-card strong,.subject-card small { display:block; }
+    .subject-card small { margin-top:4px; color:var(--muted); }
+    .subject-detail[hidden],.classes-list-scene[hidden] { display:none; }
+    .subject-detail.scene-enter-from-right { animation:student-scene-in-right .24s ease both; }
+    .subject-detail.scene-enter-from-left { animation:student-scene-in-left .24s ease both; }
+    .classes-list-scene.scene-enter-from-left { animation:student-scene-in-left .24s ease both; }
+    .classes-list-scene.scene-exit-to-left { animation:student-scene-out-left .24s ease both; }
+    .subject-detail.scene-exit-to-right { animation:student-scene-out-right .24s ease both; }
+    .subject-back { margin-bottom:16px; }
+    .subject-content { margin-top:18px; padding:20px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    .subject-content h3 { margin-bottom:10px; }
+    .homework-item { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--line); }
+    .homework-item p { margin:3px 0 0; color:var(--muted); font-size:13px; }
+    .learning-card { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:14px; padding:17px; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--card-shadow); }
+    .learning-icon { display:grid; width:42px; height:42px; place-items:center; border-radius:12px; color:var(--teal); background:color-mix(in srgb, var(--teal) 10%, var(--surface)); font-size:11px; font-weight:800; }
+    .learning-card h3 { margin:0 0 3px; font-size:16px; }
+    .learning-card p { margin:0; color:var(--muted); font-size:13px; }
+    .learning-status { color:var(--muted); font-size:12px; font-weight:650; text-align:right; }
+    .learning-status.complete { color:var(--success); }
+    .learning-card .button { min-height:38px; padding:0 12px; font-size:12px; }
+    .grade-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+    .grade-stat { padding:16px; border:1px solid var(--line); border-radius:13px; background:var(--surface); }
+    .grade-stat span { display:block; color:var(--muted); font-size:12px; }
+    .grade-stat strong { display:block; margin-top:3px; font-size:25px; letter-spacing:-.04em; }
+    .grades-table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    .grades-table { width:100%; border-collapse:collapse; text-align:left; font-size:13px; }
+    .grades-table th,.grades-table td { padding:13px 15px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    .grades-table th { color:var(--muted); font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+    .grades-table tr:last-child td { border-bottom:0; }
+    .score-pill { display:inline-flex; min-width:48px; justify-content:center; padding:4px 8px; border-radius:7px; color:var(--success); background:var(--success-bg); font-weight:750; }
+    .profile-layout { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:16px; }
+    .profile-card { padding:22px; border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:var(--card-shadow); }
+    .profile-avatar { display:grid; width:58px; height:58px; margin-bottom:15px; place-items:center; border-radius:18px; color:var(--blue-dark); background:color-mix(in srgb, var(--blue) 12%, var(--surface)); font-size:18px; font-weight:800; }
+    .profile-card h3 { margin:0 0 3px; font-size:21px; }
+    .profile-detail { display:flex; justify-content:space-between; gap:15px; padding:12px 0; border-bottom:1px solid var(--line); font-size:13px; }
+    .profile-detail:last-child { border-bottom:0; }
+    .profile-detail span:first-child { color:var(--muted); }
+    .feed-demo-note { color:var(--muted); font-size:12px; }
+    body:has(#studentWorkspace:not([hidden])) { padding-bottom:90px; }
+    @media (max-width: 600px) {
+      .dashboard-wrap { padding-top: 18px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .dashboard-card { padding: 20px; }
+    }
+    @media (max-width:600px) { .subject-list { grid-template-columns:1fr; } .learning-card { grid-template-columns:40px minmax(0,1fr); } .learning-card .learning-status { grid-column:2; text-align:left; } .grade-summary { grid-template-columns:1fr; } .profile-layout { grid-template-columns:1fr; } .student-scene-heading { display:block; } .student-scene-heading .demo-label { margin-top:8px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="index.html" aria-label="S-SPACE home"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
+    <button class="button secondary" id="logoutButton" type="button">Sign out</button>
+  </header>
+  <main class="shell dashboard-wrap">
+    <section class="dashboard-hero" aria-labelledby="welcomeTitle">
+      <p class="eyebrow" id="roleLabel">Your S-SPACE</p>
+      <h1 id="welcomeTitle">Welcome</h1>
+      <p class="lead" id="welcomeText">Your school community, all in one space.</p>
+    </section>
+    <section class="dashboard-grid" id="gettingStartedGrid" aria-label="Getting started">
+      <article class="dashboard-card" id="studentOnboardingCard" hidden>
+        <p class="eyebrow">Student enrollment</p>
+        <h2>Apply to your school</h2>
+        <p class="muted">Choose your school and complete your student application.</p>
+        <div class="dashboard-actions"><a class="button" href="student-onboarding.html">Start student application</a></div>
+      </article>
+      <article class="dashboard-card">
+        <p class="eyebrow">A good next step</p>
+        <h2 id="nextTitle">Get to know your space</h2>
+        <p class="muted" id="nextText">Your school can share learning materials and updates here.</p>
+      </article>
+      <article class="dashboard-card">
+        <p class="eyebrow">Made for your day</p>
+        <h2 id="featureTitle">Keep learning together</h2>
+        <p class="muted" id="featureText">Lessons, assignments and progress belong in one clear place.</p>
+      </article>
+    </section>
+    <section class="student-workspace" id="studentWorkspace" hidden aria-label="Student workspace">
+      <section class="student-panel" data-student-panel="overview" aria-labelledby="studentOverviewTitle">
+        <div class="student-overview-hero"><p class="eyebrow">Student dashboard</p><h1 id="studentOverviewTitle">Welcome</h1><p class="lead">Your school community, learning, and progress in one place.</p></div>
+        <article class="student-overview-card"><p class="eyebrow">Enrollment</p><h2 id="studentEnrollmentTitle">Connect with your school</h2><p class="muted" id="studentEnrollmentText">Choose your school and submit an enrollment application.</p><a class="button" href="student-onboarding.html" id="studentEnrollmentLink">Start application</a></article>
+        <section class="dashboard-grid" id="studentOverviewCards" aria-label="Student overview cards"></section>
+      </section>
+      <section class="student-panel" data-student-panel="feed" aria-labelledby="feedHeading" hidden>
+        <div class="student-feed-view">
+          <header class="student-feed-heading"><p class="eyebrow">School community</p><h2 id="feedHeading">Feed</h2><p>Updates, ideas and moments from your school.</p></header>
+          <div class="student-feed-tabs" role="tablist" aria-label="Feed posts"><button type="button" role="tab" aria-selected="true" data-student-feed-filter="school">School feed</button><button type="button" role="tab" aria-selected="false" data-student-feed-filter="following">Following</button></div>
+          <p class="feed-demo-note">Sample school posts for preview. These are not live announcements.</p>
+          <div class="student-feed-stream" id="studentFeedStream" aria-live="polite">
+            <article class="student-feed-card" data-feed-scope="school"><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">MG</span><div class="student-feed-identity"><strong>Maple Grove Demo Academy</strong><div class="student-feed-meta">School announcement · 2 hours ago · <span class="demo-label">Demo</span></div></div></div><p class="student-feed-body">Welcome back, students! The new term is underway. Check your class timetable and keep an eye on upcoming assessment dates.</p></article>
+            <article class="student-feed-card" data-feed-scope="school"><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">AB</span><div class="student-feed-identity"><strong>Ms. Amina Bello</strong><div class="student-feed-meta">Mathematics teacher · Yesterday · <span class="demo-label">Demo</span></div></div></div><p class="student-feed-body">This week we are revising fractions and percentages. Bring your exercise book to the next lesson, and try the practice set in Learning.</p></article>
+            <article class="student-feed-card" data-feed-scope="following" hidden><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">AB</span><div class="student-feed-identity"><strong>Ms. Amina Bello</strong><div class="student-feed-meta">Following · Yesterday · <span class="demo-label">Demo</span></div></div></div><p class="student-feed-body">Remember: the project outline is due on Friday. You can find the instructions in Learning.</p></article>
+            <article class="student-feed-card" id="enrollmentFeedItem" data-feed-scope="school" hidden><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">EN</span><div class="student-feed-identity"><strong>Enrollment</strong><div class="student-feed-meta" id="enrollmentFeedMeta">Next step for your account</div></div></div><p class="student-feed-body" id="enrollmentFeedText">Choose a school and submit your student application.</p><div class="student-feed-link"><a class="button secondary" href="student-onboarding.html" id="enrollmentFeedLink">Start application</a></div></article>
+            <p class="student-feed-empty" id="feedEmpty" data-feed-scope="school" hidden>No live school updates are connected in this demo.</p>
+            <p class="student-feed-empty" id="followingEmpty" data-feed-scope="following" hidden>No followed accounts yet. This sample post previews the Following feed.</p>
+          </div>
+        </div>
+      </section>
+      <section class="student-panel" data-student-panel="classes" aria-labelledby="classesHeading" hidden>
+        <div id="classesListScene" class="classes-list-scene">
+          <header class="student-scene-heading"><div><p class="eyebrow">Your learning</p><h2 id="classesHeading" tabindex="-1">Classes</h2><p>Choose a subject to open its notes and homework.</p></div><span class="demo-label">Demo subjects</span></header>
+          <div class="subject-list" aria-label="Subjects">
+            <button class="subject-card" type="button" data-subject="Mathematics"><span class="learning-icon" aria-hidden="true">MA</span><span><strong>Mathematics</strong><small>Fractions and percentages</small></span></button>
+            <button class="subject-card" type="button" data-subject="English"><span class="learning-icon" aria-hidden="true">EN</span><span><strong>English</strong><small>Reading comprehension</small></span></button>
+            <button class="subject-card" type="button" data-subject="Basic Science"><span class="learning-icon" aria-hidden="true">SC</span><span><strong>Basic Science</strong><small>Plant cells</small></span></button>
+            <button class="subject-card" type="button" data-subject="Social Studies"><span class="learning-icon" aria-hidden="true">SS</span><span><strong>Social Studies</strong><small>Community helpers</small></span></button>
+          </div>
+          <p class="feed-demo-note" style="margin-top:14px">Sample subjects for this preview. Your school's live subject list is not connected yet.</p>
+        </div>
+        <section class="subject-detail" id="subjectDetailScene" aria-labelledby="subjectDetailTitle" hidden>
+          <button class="button secondary subject-back" id="backToClasses" type="button">← Back to Classes</button>
+          <header class="student-scene-heading"><div><p class="eyebrow">Class materials</p><h2 id="subjectDetailTitle">Subject</h2><p id="subjectTeacher">Teacher details are sample content.</p></div><span class="demo-label">Demo content</span></header>
+          <article class="subject-content"><h3>Notes</h3><p id="subjectNotes">Lesson notes appear here.</p></article>
+          <article class="subject-content"><h3>Homework</h3><div id="subjectHomework"></div></article>
+          <p class="feed-demo-note" style="margin-top:14px">Notes and homework are illustrative and are not submitted to your school.</p>
+        </section>
+      </section>
+      <section class="student-panel" data-student-panel="grades" aria-labelledby="gradesHeading" hidden>
+        <header class="student-scene-heading"><div><p class="eyebrow">Your progress</p><h2 id="gradesHeading">Grades</h2><p>Assessment results across your subjects.</p></div><span class="demo-label" id="gradesSourceBadge" hidden>Live results</span></header>
+        <p class="message" id="gradesNotice" role="status" aria-live="polite">Loading your saved assessment results…</p>
+        <div class="grade-summary" id="gradeSummary" hidden><div class="grade-stat"><span>Overall average</span><strong id="gradesAverage">—</strong></div><div class="grade-stat"><span>Assessments</span><strong id="gradesAssessmentCount">0</strong></div><div class="grade-stat"><span>Subjects graded</span><strong id="gradesSubjectCount">0</strong></div></div>
+        <div class="grades-table-wrap"><table class="grades-table"><thead><tr><th>Subject</th><th>Assessment</th><th>Type</th><th>Score</th><th>Date</th></tr></thead><tbody id="gradesRows">
+        </tbody></table></div>
+        <p class="student-empty" id="gradesEmpty" hidden>No grades have been recorded for you yet.</p>
+      </section>
+      <section class="student-panel" data-student-panel="profile" aria-labelledby="profileHeading" hidden>
+        <header class="student-scene-heading"><div><p class="eyebrow">Your account</p><h2 id="profileHeading">Student profile</h2><p>Personal details and school information.</p></div><span class="demo-label">Demo profile</span></header>
+        <div class="profile-layout"><article class="profile-card"><div class="profile-avatar" id="studentProfileInitials" aria-hidden="true">ST</div><h3 id="studentProfileName"></h3><p class="muted" id="studentProfileEmail"></p><span class="demo-label">Student</span></article><article class="profile-card"><p class="eyebrow">School details</p><div class="profile-detail"><span>School</span><strong>Maple Grove Demo Academy</strong></div><div class="profile-detail"><span>Class</span><strong>Primary 1A</strong></div><div class="profile-detail"><span>Academic term</span><strong>First term · 2026/27</strong></div><div class="profile-detail"><span>Account status</span><strong>Active demo account</strong></div></article></div>
+        <p class="feed-demo-note" style="margin-top:14px">School and class details are sample data for this preview.</p>
+      </section>
+      <nav class="student-nav" aria-label="Primary navigation">
+        <button type="button" data-student-page="feed"><span class="student-nav-icon" aria-hidden="true">FD</span><span>Feed</span></button>
+        <button type="button" data-student-page="overview" aria-current="page"><span class="student-nav-icon" aria-hidden="true">OV</span><span>Overview</span></button>
+        <button type="button" data-student-page="classes"><span class="student-nav-icon" aria-hidden="true">CL</span><span>Classes</span></button>
+        <button type="button" data-student-page="grades"><span class="student-nav-icon" aria-hidden="true">GR</span><span>Grades</span></button>
+        <button type="button" data-student-page="profile"><span class="student-nav-icon" aria-hidden="true">PR</span><span>Profile</span></button>
+      </nav>
+    </section>
+    <details class="dashboard-tools">
+      <summary>Developer tools · API checks</summary>
+      <div class="dashboard-tools-content">
+        <p class="muted">Check which learning services are currently available to your account.</p>
+        <div class="tool-buttons" id="apiButtons"></div>
+        <pre class="api-result" id="apiResult" aria-live="polite">Choose a service to check.</pre>
+      </div>
+    </details>
+  </main>
+  <script>
+    const API_URL = "http://localhost:8001";
+    let currentUser;
+    try {
+      currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    } catch (error) {
+      localStorage.removeItem("user");
+    }
+
+    if (!currentUser) {
+      window.location.replace("login.html");
+    } else if (currentUser.role === "student") {
+      window.location.replace("student-overview.html");
+    } else {
+      const name = currentUser.first_name || (currentUser.name || "").trim().split(/\s+/)[0] || "there";
+      const role = currentUser.role || "member";
+      document.getElementById("welcomeTitle").textContent = "Welcome, " + name + ".";
+      const roleLabel = document.getElementById("roleLabel");
+      const welcomeText = document.getElementById("welcomeText");
+      const nextTitle = document.getElementById("nextTitle");
+      const nextText = document.getElementById("nextText");
+      const featureTitle = document.getElementById("featureTitle");
+      const featureText = document.getElementById("featureText");
+
+      if (role === "teacher") {
+        roleLabel.textContent = "For teachers";
+        welcomeText.textContent = "Your teaching space is ready. Sign in here whenever you need to pick up your school day.";
+        nextTitle.textContent = "Start with your classes";
+        nextText.textContent = "Your school administrator can invite you to the right school and classes.";
+        featureTitle.textContent = "Share and support";
+        featureText.textContent = "Use lessons and assignments to help your students keep moving forward.";
+      } else {
+        document.querySelector(".dashboard-hero").hidden = true;
+        document.getElementById("gettingStartedGrid").hidden = true;
+        document.querySelector(".dashboard-tools").hidden = true;
+        document.getElementById("studentWorkspace").hidden = false;
+        const overviewCards = document.getElementById("studentOverviewCards");
+        document.querySelectorAll("#gettingStartedGrid > .dashboard-card:not(#studentOnboardingCard)").forEach((card) => overviewCards.appendChild(card));
+        overviewCards.hidden = false;
+        roleLabel.textContent = "For students";
+        welcomeText.textContent = "Your learning space is ready. Sign in here whenever you need to pick up where you left off.";
+        nextTitle.textContent = "Complete your enrollment";
+        nextText.textContent = "Choose your school and submit an enrollment application.";
+        const applicationKey = "studentApplication:" + (currentUser.id || currentUser.email || "guest");
+        let studentApplication = null;
+        try { studentApplication = JSON.parse(localStorage.getItem(applicationKey) || "null"); } catch (error) { studentApplication = null; }
+        document.getElementById("enrollmentFeedItem").hidden = false;
+        if (studentApplication && studentApplication.status === "submitted") {
+          document.getElementById("enrollmentFeedMeta").textContent = "Application submitted";
+          document.getElementById("enrollmentFeedText").textContent = "Your application to " + (studentApplication.schoolName || "your selected school") + " is saved on this device.";
+          document.getElementById("enrollmentFeedLink").textContent = "View application";
+        } else {
+          if (studentApplication) document.getElementById("enrollmentFeedLink").textContent = "Continue application";
+        }
+        document.getElementById("studentProfileName").textContent = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(" ") || name;
+        document.getElementById("studentProfileEmail").textContent = currentUser.email || "";
+        document.getElementById("studentProfileInitials").textContent = [currentUser.first_name, currentUser.last_name].filter(Boolean).map((part) => part[0]).join("").toUpperCase() || "ST";
+        document.getElementById("studentOverviewTitle").textContent = "Welcome, " + name + ".";
+        if (studentApplication && studentApplication.status === "submitted") {
+          document.getElementById("studentEnrollmentTitle").textContent = "Application submitted";
+          document.getElementById("studentEnrollmentText").textContent = "Your application to " + (studentApplication.schoolName || "your selected school") + " is saved on this device.";
+          document.getElementById("studentEnrollmentLink").textContent = "View application";
+        } else if (studentApplication) {
+          document.getElementById("studentEnrollmentTitle").textContent = "Continue your application";
+          document.getElementById("studentEnrollmentText").textContent = "Your application draft is saved on this device.";
+          document.getElementById("studentEnrollmentLink").textContent = "Continue application";
+        }
+        featureTitle.textContent = "Keep learning moving";
+        featureText.textContent = "Your school can share lessons, assignments and progress with you here.";
+      }
+
+      if (role === "student") {
+        const studentPages = ["feed", "overview", "classes", "grades", "profile"];
+        let sceneTransitioning = false;
+        function showStudentPage(page) {
+          const currentPanel = document.querySelector("[data-student-panel]:not([hidden])");
+          const nextPanel = document.querySelector('[data-student-panel="' + page + '"]');
+          if (!nextPanel || nextPanel === currentPanel || sceneTransitioning) return;
+          const movingForward = studentPages.indexOf(page) > studentPages.indexOf(currentPanel.dataset.studentPanel);
+          const enterClass = movingForward ? "scene-enter-from-right" : "scene-enter-from-left";
+          const exitClass = movingForward ? "scene-exit-to-left" : "scene-exit-to-right";
+          document.querySelectorAll("[data-student-page]").forEach((item) => item.removeAttribute("aria-current"));
+          const activeButton = document.querySelector('[data-student-page="' + page + '"]');
+          if (activeButton) activeButton.setAttribute("aria-current", "page");
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            currentPanel.hidden = true;
+            nextPanel.hidden = false;
+            return;
+          }
+          sceneTransitioning = true;
+          nextPanel.hidden = false;
+          nextPanel.classList.add(enterClass);
+          currentPanel.classList.add(exitClass);
+          currentPanel.addEventListener("animationend", () => {
+            currentPanel.hidden = true;
+            currentPanel.classList.remove(exitClass);
+            nextPanel.classList.remove(enterClass);
+            sceneTransitioning = false;
+          }, { once:true });
+        }
+        document.querySelectorAll("[data-student-page]").forEach((button) => button.addEventListener("click", () => showStudentPage(button.dataset.studentPage)));
+        let swipeStart = null;
+        const studentWorkspace = document.getElementById("studentWorkspace");
+        studentWorkspace.addEventListener("touchstart", (event) => {
+          if (event.touches.length !== 1 || event.target.closest("a, button, input, textarea, select, [role='tab'], .grades-table-wrap")) {
+            swipeStart = null;
+            return;
+          }
+          swipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+        }, { passive: true });
+        studentWorkspace.addEventListener("touchend", (event) => {
+          if (!swipeStart || event.changedTouches.length !== 1) return;
+          const deltaX = event.changedTouches[0].clientX - swipeStart.x;
+          const deltaY = event.changedTouches[0].clientY - swipeStart.y;
+          swipeStart = null;
+          if (Math.abs(deltaX) < 65 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+          const activePanel = document.querySelector("[data-student-panel]:not([hidden])");
+          const currentIndex = activePanel ? studentPages.indexOf(activePanel.dataset.studentPanel) : -1;
+          const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
+          if (nextIndex >= 0 && nextIndex < studentPages.length) showStudentPage(studentPages[nextIndex]);
+        }, { passive: true });
+        document.querySelectorAll("[data-student-feed-filter]").forEach((button) => button.addEventListener("click", () => {
+          const filter = button.dataset.studentFeedFilter;
+          document.querySelectorAll("[data-student-feed-filter]").forEach((tab) => tab.setAttribute("aria-selected", String(tab === button)));
+          document.querySelectorAll("[data-feed-scope]").forEach((item) => item.hidden = item.dataset.feedScope !== filter);
+        }));
+        const subjectMaterials = {
+          "Mathematics": { teacher:"Ms. Amina Bello", notes:"A fraction represents part of a whole. To convert a fraction to a percentage, divide the numerator by the denominator and multiply by 100. For example, 3/4 = 75%.", homework:[{ title:"Fractions practice", detail:"Complete questions 1–8 in your exercise book.", due:"Due Friday" }] },
+          "English": { teacher:"Mr. Daniel Okafor", notes:"When reading a passage, identify the main idea first. Then use details from the text to support your answers and check unfamiliar words using context.", homework:[{ title:"Reading comprehension", detail:"Read the class passage and answer the five questions.", due:"Due Thursday" }] },
+          "Basic Science": { teacher:"Mrs. Grace James", notes:"Plant cells have a cell wall, cell membrane, cytoplasm, nucleus, and chloroplasts. Label each part and describe one function in your notes.", homework:[{ title:"Plant cell diagram", detail:"Draw and label a plant cell in your science notebook.", due:"Due Monday" }] },
+          "Social Studies": { teacher:"Mr. David Musa", notes:"Community helpers provide services that keep a community safe, healthy, and organized. Examples include teachers, nurses, farmers, and firefighters.", homework:[{ title:"Community helpers", detail:"Write about two community helpers and the services they provide.", due:"Due next lesson" }] }
+        };
+        const classesListScene = document.getElementById("classesListScene");
+        const subjectDetailScene = document.getElementById("subjectDetailScene");
+        document.querySelectorAll("[data-subject]").forEach((card) => card.addEventListener("click", () => {
+          const subject = subjectMaterials[card.dataset.subject];
+          if (!subject) return;
+          document.getElementById("subjectDetailTitle").textContent = card.dataset.subject;
+          document.getElementById("subjectTeacher").textContent = subject.teacher + " · Primary 1A";
+          document.getElementById("subjectNotes").textContent = subject.notes;
+          const homework = document.getElementById("subjectHomework");
+          homework.replaceChildren();
+          subject.homework.forEach((item) => {
+            const row = document.createElement("div"); row.className = "homework-item";
+            const content = document.createElement("div"), title = document.createElement("strong"), detail = document.createElement("p"), due = document.createElement("span");
+            title.textContent = item.title; detail.textContent = item.detail; due.className = "learning-status"; due.textContent = item.due;
+            content.append(title, detail); row.append(content, due); homework.append(row);
+          });
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            classesListScene.hidden = true;
+            subjectDetailScene.hidden = false;
+            return;
+          }
+          classesListScene.classList.add("scene-exit-to-left");
+          subjectDetailScene.classList.add("scene-enter-from-right");
+          subjectDetailScene.hidden = false;
+          classesListScene.addEventListener("animationend", () => {
+            classesListScene.hidden = true;
+            classesListScene.classList.remove("scene-exit-to-left");
+            subjectDetailScene.classList.remove("scene-enter-from-right");
+          }, { once:true });
+          document.getElementById("subjectDetailTitle").focus();
+        }));
+        document.getElementById("backToClasses").addEventListener("click", () => {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            subjectDetailScene.hidden = true;
+            classesListScene.hidden = false;
+            return;
+          }
+          subjectDetailScene.classList.add("scene-exit-to-right");
+          classesListScene.classList.add("scene-enter-from-left");
+          classesListScene.hidden = false;
+          subjectDetailScene.addEventListener("animationend", () => {
+            subjectDetailScene.hidden = true;
+            subjectDetailScene.classList.remove("scene-exit-to-right");
+            classesListScene.classList.remove("scene-enter-from-left");
+          }, { once:true });
+          document.getElementById("classesHeading").focus();
+        });
+        loadStudentGrades();
+      }
+
+      async function loadStudentGrades() {
+        const notice = document.getElementById("gradesNotice");
+        notice.className = "message";
+        notice.textContent = "Loading your saved assessment results…";
+        notice.hidden = false;
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(API_URL + "/students/me/grades", {
+            headers: token ? { Authorization: "Bearer " + token } : {},
+            credentials: "include"
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.detail || "Grades are not available right now.");
+          const results = Array.isArray(data.results) ? data.results : [];
+          if (!results.length) {
+            notice.hidden = true;
+            document.getElementById("gradeSummary").hidden = true;
+            document.querySelector(".grades-table-wrap").hidden = true;
+            document.getElementById("gradesEmpty").hidden = false;
+            document.getElementById("gradesSourceBadge").hidden = true;
+            return;
+          }
+          document.getElementById("gradesEmpty").hidden = true;
+          document.querySelector(".grades-table-wrap").hidden = false;
+          document.getElementById("gradeSummary").hidden = false;
+          const rows = document.getElementById("gradesRows");
+          rows.replaceChildren();
+          results.forEach((result) => {
+            const row = document.createElement("tr");
+            const values = [result.subject, result.title, result.assessment_type || "Assessment", Number(result.score) + " / " + Number(result.max_score), result.graded_at ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(result.graded_at)) : "—"];
+            values.forEach((value, index) => {
+              const cell = document.createElement("td");
+              if (index === 3) { const score = document.createElement("span"); score.className = "score-pill"; score.textContent = value; cell.append(score); }
+              else cell.textContent = value == null ? "—" : String(value);
+              row.append(cell);
+            });
+            rows.append(row);
+          });
+          const summary = data.summary || {};
+          document.getElementById("gradesAverage").textContent = summary.average_percent == null ? "—" : summary.average_percent + "%";
+          document.getElementById("gradesAssessmentCount").textContent = summary.assessment_count == null ? String(results.length) : String(summary.assessment_count);
+          document.getElementById("gradesSubjectCount").textContent = summary.subject_count == null ? String(new Set(results.map((result) => result.subject)).size) : String(summary.subject_count);
+          document.getElementById("gradesSourceBadge").textContent = "Live results";
+          document.getElementById("gradesSourceBadge").hidden = false;
+          notice.hidden = true;
+        } catch (error) {
+          notice.textContent = "Your grades could not be loaded. Check your connection and try again.";
+          notice.className = "message error";
+          document.getElementById("gradeSummary").hidden = true;
+          document.querySelector(".grades-table-wrap").hidden = true;
+          document.getElementById("gradesEmpty").hidden = true;
+        }
+      }
+
+      const endpoints = ["/lessons", "/assignments", "/leaderboard", "/submissions", "/users"];
+      const apiResult = document.getElementById("apiResult");
+      endpoints.forEach((endpoint) => {
+        const button = document.createElement("button");
+        button.className = "button secondary";
+        button.type = "button";
+        button.textContent = "GET " + endpoint;
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          apiResult.textContent = "Checking " + endpoint + "…";
+          try {
+            const token = localStorage.getItem("token");
+            const response = await fetch(API_URL + endpoint, {
+              credentials: "include",
+              headers: token ? { Authorization: "Bearer " + token } : {}
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.detail || "Request failed (" + response.status + ").");
+            apiResult.textContent = JSON.stringify(result, null, 2);
+          } catch (error) {
+            apiResult.textContent = "Unable to check " + endpoint + ": " + error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+        document.getElementById("apiButtons").appendChild(button);
+      });
+    }
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const button = document.getElementById("logoutButton");
+      button.disabled = true;
+      try {
+        await fetch(API_URL + "/auth/logout", { method: "POST", credentials: "include" });
+      } catch (error) {
+        console.error("Logout request failed:", error);
+      } finally {
+        ["user", "token", "refreshToken", "selectedRole"].forEach((key) => localStorage.removeItem(key));
+        window.location.assign("index.html");
+      }
+    });
+  </script>
+</body>
+</html>

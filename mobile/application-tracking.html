@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Tracking</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 0; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: white; }
+  .container { max-width: 700px; margin: 0 auto; background: rgba(255,255,255,0.15); padding: 24px; border-radius: 10px; }
+  .status { display: inline-block; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,0.2); }
+  .msg { margin: 6px 0; padding: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; }
+  button { padding: 8px 14px; cursor: pointer; background: white; color: #764ba2; border: none; border-radius: 8px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Application Tracking</h2>
+  <div id="info"></div>
+  <h3>Messages</h3>
+  <div id="msgs"></div>
+  <button onclick="resubmit()">Resubmit (if corrections requested)</button>
+</div>
+<script>
+const API='http://localhost:8000';
+const token=localStorage.getItem('token');
+const appId=localStorage.getItem('appId');
+async function load(){
+  const r=await fetch(API+'/applications/'+appId,{headers:{'Authorization':'Bearer '+token}});
+  const j=await r.json();
+  document.getElementById('info').innerHTML=`<p><b>Reference:</b> ${j.reference}</p><p><b>Status:</b> <span class="status">${j.status}</span></p><p><b>Submitted:</b> ${j.submitted_at||'-'}</p>`;
+  const r2=await fetch(API+'/applications/'+appId+'/reviews',{headers:{'Authorization':'Bearer '+token}});
+  const reviews=await r2.json();
+  document.getElementById('msgs').innerHTML=reviews.map(x=>`<div class="msg"><b>${x.action}</b>: ${x.message||''} <small>${x.reviewed_at||''}</small></div>`).join('')||'No messages.';
+}
+async function resubmit(){
+  const r=await fetch(API+'/applications/'+appId+'/submit',{method:'POST',headers:{'Authorization':'Bearer '+token}});
+  const j=await r.json();
+  alert(JSON.stringify(j)); load();
+}
+load();
+</script>
+</body>
+</html>

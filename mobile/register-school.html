@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up your school · S-SPACE</title>
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="onboarding.css?v=7">
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
+    <a class="quiet-link" href="login.html">Already have an account?</a>
+  </header>
+  <main class="shell auth-layout">
+    <section class="auth-aside">
+      <p class="eyebrow">For school leaders</p>
+      <h2>Bring your school community into one shared space.</h2>
+      <p class="lead">Create an administrator account first. Then tell us about your school in a guided setup you can return to.</p>
+      <div class="notice">Your school application is reviewed before a school space becomes operational.</div>
+    </section>
+    <section class="auth-card">
+      <p class="eyebrow">School onboarding</p>
+      <h1>Start with your account</h1>
+      <p class="lead">We’ll save your progress as you complete school setup.</p>
+      <a class="button full" id="startButton" href="signup.html">Create administrator account</a>
+      <p class="form-foot">Already registered? <a href="login.html">Sign in to continue setup</a></p>
+      <p class="form-foot"><a href="role-selection.html">Back to role selection</a></p>
+    </section>
+  </main>
+  <script>
+    localStorage.setItem("selectedRole", "school");
+  </script>
+</body>
+</html>

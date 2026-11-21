@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e1e9f3">
+  <title>Accept teacher invitation · S-SPACE</title>
+  <link rel="stylesheet" href="onboarding.css?v=7">
+  <style>
+    body { min-height: 100vh; background: var(--paper); }
+    .invite-shell { width: min(100% - 36px, 620px); margin: 0 auto; padding: 28px 0 64px; }
+    .invite-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0 22px; }
+    .invite-card { padding: clamp(24px, 6vw, 42px); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+    .invite-card h1 { margin: 0 0 10px; font-size: clamp(28px, 6vw, 39px); letter-spacing: -.04em; }
+    .invite-lead { margin: 0 0 22px; color: var(--muted); line-height: 1.65; }
+    .invite-school { margin: 0 0 18px; padding: 13px 15px; border-left: 3px solid var(--teal); background: color-mix(in srgb, var(--teal) 7%, var(--surface)); }
+    .invite-school strong, .invite-school span { display: block; overflow-wrap: anywhere; }
+    .invite-school span { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .invite-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .invite-form .wide { grid-column: 1 / -1; }
+    .invite-form .field { margin-bottom: 14px; }
+    .invite-form-actions { display: flex; flex-wrap: wrap; gap: 9px; grid-column: 1 / -1; margin-top: 4px; }
+    .invite-feedback { margin: 0 0 18px; padding: 11px 13px; border-radius: 8px; font-size: 13px; }
+    .invite-feedback.error { color: var(--danger); background: var(--danger-bg); }
+    .invite-feedback.success { color: var(--success); background: var(--success-bg); }
+    .invite-feedback.info { color: var(--muted); background: var(--paper); }
+    .invite-footnote { margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      .invite-shell { width: min(100% - 28px, 620px); padding-top: 14px; }
+      .invite-form { grid-template-columns: 1fr; }
+      .invite-form .wide, .invite-form-actions { grid-column: auto; }
+      .invite-form-actions .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header invite-shell invite-header">
+    <a class="brand" href="index.html" aria-label="S-SPACE home"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
+  </header>
+  <main class="invite-shell">
+    <section class="invite-card" aria-labelledby="inviteTitle">
+      <p class="eyebrow">Teacher invitation</p>
+      <h1 id="inviteTitle">Activate your teacher membership</h1>
+      <p class="invite-lead" id="inviteLead">Verifying this one-time invitation…</p>
+      <div class="invite-school" id="inviteSchool" hidden>
+        <strong id="schoolName"></strong>
+        <span id="inviteEmail"></span>
+      </div>
+      <div class="invite-feedback" id="inviteFeedback" role="status" aria-live="polite" hidden></div>
+      <form class="invite-form" id="acceptForm" hidden>
+        <label class="field" id="firstNameField"><span>First name</span><input class="form-control" name="first_name" required maxlength="100" autocomplete="given-name"></label>
+        <label class="field" id="lastNameField"><span>Last name</span><input class="form-control" name="last_name" required maxlength="100" autocomplete="family-name"></label>
+        <label class="field wide" id="passwordField"><span>Create password</span><input class="form-control" name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="passwordHelp"></label>
+        <label class="field wide" id="confirmPasswordField"><span>Confirm password</span><input class="form-control" name="confirm_password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></label>
+        <p class="invite-footnote wide" id="passwordHelp">Use at least 12 characters. Your invitation is private and expires after 7 days.</p>
+        <div class="invite-form-actions">
+          <button class="button" id="acceptButton" type="submit">Create account &amp; accept</button>
+          <button class="button secondary" id="signOutContinueButton" type="button" hidden>Sign out &amp; continue</button>
+          <a class="button secondary" id="signInLink" href="login.html" hidden>Sign in with invited email</a>
+        </div>
+      </form>
+      <p class="invite-footnote" id="assignmentNote" hidden>Class and subject assignments are not included in this invitation flow.</p>
+    </section>
+  </main>
+  <script>
+    const API_URL = "http://127.0.0.1:8001";
+    const token = new URLSearchParams(window.location.hash.slice(1)).get("token") ||
+      new URLSearchParams(window.location.search).get("token") || "";
+    const form = document.getElementById("acceptForm");
+    const feedback = document.getElementById("inviteFeedback");
+    let invitation = null;
+    let signedInForInvite = false;
+
+    function showFeedback(message, kind) {
+      feedback.textContent = message;
+      feedback.className = "invite-feedback " + kind;
+      feedback.hidden = false;
+    }
+
+    async function requestJson(path, options) {
+      const response = await fetch(API_URL + path, options);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "The invitation could not be processed.");
+      return result;
+    }
+
+    async function loadInvitation() {
+      if (token && window.location.search) {
+        window.history.replaceState(null, "", window.location.pathname + "#token=" + encodeURIComponent(token));
+      }
+      if (!token) {
+        document.getElementById("inviteLead").textContent = "This link is missing its invitation token. Ask your school administrator for a new invitation.";
+        showFeedback("Invitation link is incomplete.", "error");
+        return;
+      }
+      try {
+        invitation = await requestJson("/staff/invitations/preview", {
+          method: "POST",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+          credentials: "omit"
+        });
+        document.getElementById("inviteLead").textContent = "You have been invited to join this school as a teacher.";
+        document.getElementById("schoolName").textContent = invitation.school_name;
+        document.getElementById("inviteEmail").textContent = "Invitation for " + invitation.email;
+        document.getElementById("inviteSchool").hidden = false;
+        document.getElementById("assignmentNote").hidden = false;
+
+        const storedToken = localStorage.getItem("token");
+        let storedUser = null;
+        try { storedUser = JSON.parse(localStorage.getItem("user") || "null"); } catch (error) {}
+        signedInForInvite = Boolean(storedToken && storedUser && String(storedUser.email || "").toLowerCase() === invitation.email.toLowerCase());
+        if (signedInForInvite) {
+          ["firstNameField", "lastNameField", "passwordField", "confirmPasswordField"].forEach((id) => {
+            document.getElementById(id).hidden = true;
+            document.querySelector("#" + id + " input").required = false;
+          });
+          document.getElementById("passwordHelp").hidden = true;
+          document.getElementById("acceptButton").textContent = "Accept invitation";
+        } else if (storedToken) {
+          document.getElementById("signOutContinueButton").hidden = false;
+          document.getElementById("signInLink").hidden = false;
+          document.getElementById("inviteLead").textContent = "This invitation is for " + invitation.email + ". Sign out and reopen the invitation while signed in with that email, or use a different browser to create its account.";
+        }
+        form.hidden = false;
+      } catch (error) {
+        document.getElementById("inviteLead").textContent = "This invitation is no longer available. Ask the school administrator for a new link.";
+        showFeedback(error && error.message ? error.message : "Invitation could not be verified.", "error");
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const button = document.getElementById("acceptButton");
+      const values = Object.fromEntries(new FormData(form).entries());
+      button.disabled = true;
+      button.textContent = "Activating…";
+      try {
+        await requestJson("/staff/invitations/accept", {
+          method: "POST",
+          headers: Object.assign(
+            { Accept: "application/json", "Content-Type": "application/json" },
+            localStorage.getItem("token") ? { Authorization: "Bearer " + localStorage.getItem("token") } : {}
+          ),
+          credentials: "omit",
+          body: JSON.stringify(Object.assign({ token }, signedInForInvite ? {} : values))
+        });
+        form.hidden = true;
+        document.getElementById("inviteLead").textContent = "Your invitation has been accepted and your teacher membership is active.";
+        showFeedback("Teacher access activated for " + invitation.school_name + ".", "success");
+        const login = document.createElement("a");
+        login.className = "button";
+        login.href = "login.html";
+        login.textContent = "Sign in to S-SPACE";
+        document.querySelector(".invite-card").appendChild(login);
+      } catch (error) {
+        const message = error && error.message ? error.message : "The invitation could not be accepted.";
+        showFeedback(message, "error");
+        if (/sign in with the invited email/i.test(message)) document.getElementById("signInLink").hidden = false;
+        button.textContent = signedInForInvite ? "Accept invitation" : "Create account & accept";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("signOutContinueButton").addEventListener("click", () => {
+      ["user", "token", "refreshToken", "selectedRole"].forEach((key) => localStorage.removeItem(key));
+      signedInForInvite = false;
+      document.getElementById("signOutContinueButton").hidden = true;
+      document.getElementById("signInLink").hidden = true;
+      document.getElementById("inviteLead").textContent = "Create an account for the invited email address to activate the teacher membership.";
+      document.querySelector("#firstNameField input").focus();
+    });
+
+    loadInvitation();
+  </script>
+</body>
+</html>

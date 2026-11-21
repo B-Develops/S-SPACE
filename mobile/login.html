@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · S-SPACE</title>
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="onboarding.css?v=7">
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
+    <a class="quiet-link" href="role-selection.html">Choose a role</a>
+  </header>
+  <main class="shell auth-layout">
+    <aside class="auth-aside">
+      <p class="eyebrow">Good to have you back</p>
+      <h2>Pick up right where your school day left off.</h2>
+      <p class="lead">Sign in to continue to the right space for your role.</p>
+      <div class="feature"><span class="feature-mark" aria-hidden="true">→</span><div><strong>Your account takes you where you belong</strong><small>School administrators return to setup or open their accepted school dashboard; teachers and students go to theirs.</small></div></div>
+    </aside>
+    <section class="auth-card" aria-labelledby="page-title">
+      <p class="eyebrow">Your S-SPACE account</p>
+      <h1 id="page-title">Welcome back</h1>
+      <p class="lead">Enter your details to sign in.</p>
+      <p class="role-pill" id="roleBadge" hidden></p>
+      <div id="message" class="message" role="alert" aria-live="polite" hidden></div>
+      <form id="loginForm" novalidate>
+        <div class="field"><label for="email">Email address</label><input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="you@school.com" required></div>
+        <div class="field"><label for="password">Password</label><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="button full" id="submitButton" type="submit">Sign in</button>
+      </form>
+      <p class="form-foot">New to S-SPACE? <a href="role-selection.html">Create an account</a></p>
+      <p class="form-foot"><a href="register-school.html">Setting up a new school?</a></p>
+    </section>
+  </main>
+  <script>
+    const API_URL = "http://localhost:8001";
+    const roleLabels = { school: "School administrator", teacher: "Teacher", student: "Student" };
+    const selectedRole = localStorage.getItem("selectedRole");
+    const badge = document.getElementById("roleBadge");
+    const message = document.getElementById("message");
+    const form = document.getElementById("loginForm");
+    if (roleLabels[selectedRole]) {
+      badge.textContent = roleLabels[selectedRole];
+      badge.hidden = false;
+    }
+
+    function showMessage(text, kind) {
+      message.textContent = text;
+      message.className = "message " + kind;
+      message.hidden = false;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.hidden = true;
+      if (!form.reportValidity()) return;
+      const button = document.getElementById("submitButton");
+      button.disabled = true;
+      button.textContent = "Signing in…";
+      try {
+        const response = await fetch(API_URL + "/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: form.elements.email.value.trim(),
+            password: form.elements.password.value
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || "We couldn't sign you in. Check your details and try again.");
+        const user = data.user || {};
+        const role = roleLabels[user.role] ? user.role : (selectedRole || "student");
+        user.role = role;
+        user.name = user.name || [user.first_name, user.last_name].filter(Boolean).join(" ");
+        localStorage.setItem("selectedRole", role);
+        localStorage.setItem("user", JSON.stringify(user));
+        if (data.access_token) localStorage.setItem("token", data.access_token);
+        if (data.refresh_token) localStorage.setItem("refreshToken", data.refresh_token);
+        if (role === "school") {
+          const schoolResponse = await fetch(API_URL + "/schools/me", {
+            headers: { Authorization: "Bearer " + data.access_token }
+          });
+          if (schoolResponse.ok) {
+            window.location.assign("school-dashboard.html");
+            return;
+          }
+          if (schoolResponse.status !== 404) {
+            const result = await schoolResponse.json().catch(() => ({}));
+            throw new Error(result.detail || "We couldn't check your school setup. Please try again.");
+          }
+          window.location.assign("school-wizard.html");
+          return;
+        }
+        window.location.assign("dashboard.html");
+      } catch (error) {
+        showMessage(error.message || "Unable to reach S-SPACE. Check your connection and try again.", "error");
+        button.disabled = false;
+        button.textContent = "Sign in";
+      }
+    });
+  </script>
+</body>
+</html>
