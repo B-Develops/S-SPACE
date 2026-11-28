@@ -14,6 +14,7 @@
     .school-option strong,.school-option small { display:block; }
     .school-option small { margin-top:3px; color:var(--muted); }
     .step-panel[hidden] { display:none; }
+    .wizard-actions [hidden] { display:none !important; }
     .success-mark { display:grid; width:54px; height:54px; place-items:center; margin-bottom:18px; border-radius:50%; color:var(--success); background:var(--success-bg); font-size:28px; font-weight:800; }
   </style>
 </head>
@@ -28,114 +29,252 @@
       <div class="progress-track" id="progress" role="progressbar" aria-label="Onboarding progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"></div>
       <p class="step-count" id="stepCount">Step 1 of 3 · Choose a school</p>
       <div id="message" class="message" role="alert" aria-live="polite" tabindex="-1" hidden></div>
+      <p class="notice" id="studentAuthNotice" role="status" hidden>Sign in with a student account to submit an enrollment application. <a href="login.html">Sign in</a></p>
       <form id="applicationForm" novalidate>
         <section class="step-panel" data-step="1" aria-labelledby="schoolTitle">
           <h2 id="schoolTitle" tabindex="-1">Which school do you attend?</h2><p>Choose a school to send your enrollment application to.</p>
           <div class="field"><label for="schoolSearch">Search schools</label><input class="form-control" id="schoolSearch" type="search" placeholder="Search by school or location" autocomplete="off" aria-controls="schoolList"><small class="field-hint" id="schoolSearchStatus" aria-live="polite"></small></div>
           <div class="school-list" id="schoolList" aria-label="Available schools"></div>
-          <div class="notice">School directory is a frontend demo list. Your selection and application are saved in this browser.</div>
+          <div class="notice">The directory lists approved S-SPACE schools. Your application draft is saved in this browser.</div>
         </section>
         <section class="step-panel" data-step="2" aria-labelledby="detailsTitle" hidden>
-          <h2 id="detailsTitle" tabindex="-1">Review your application</h2><p>Check and edit the details below before submitting.</p>
+          <h2 id="detailsTitle" tabindex="-1">Review your application</h2><p>We will send the account details below to your selected school. Your identity comes from your signed-in account.</p>
           <div class="field-grid">
-            <div class="field"><label for="firstName">First name <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="firstName" required autocomplete="given-name"></div>
-            <div class="field"><label for="lastName">Last name <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="lastName" required autocomplete="family-name"></div>
-            <div class="field"><label for="email">Email address <span class="required" aria-hidden="true">*</span></label><input class="form-control" id="email" type="email" required autocomplete="email"></div>
-            <div class="field"><label for="phone">Phone number</label><input class="form-control" id="phone" type="tel" autocomplete="tel"></div>
-            <div class="field"><label for="className">Current or requested class</label><input class="form-control" id="className" placeholder="For example, SS 1"></div>
-            <div class="field"><label for="dateOfBirth">Date of birth</label><input class="form-control" id="dateOfBirth" type="date" autocomplete="bday"></div>
-            <div class="field" style="grid-column:1/-1"><label for="note">Note for the school</label><textarea class="form-control" id="note" maxlength="500" placeholder="Optional information for the admissions team"></textarea></div>
+            <div class="field"><label for="firstName">First name</label><input class="form-control" id="firstName" readonly autocomplete="given-name"></div>
+            <div class="field"><label for="lastName">Last name</label><input class="form-control" id="lastName" readonly autocomplete="family-name"></div>
+            <div class="field"><label for="email">Email address</label><input class="form-control" id="email" type="email" readonly autocomplete="email"></div>
+            <div class="field"><label for="phone">Phone number</label><input class="form-control" id="phone" type="tel" readonly autocomplete="tel"></div>
+            <div class="field" style="grid-column:1/-1"><span class="field-label">Selected school</span><strong id="selectedSchoolName">Choose a school</strong></div>
+            <div class="field"><label for="requestedClass">Requested class (optional)</label><select class="form-control" id="requestedClass" name="requested_class_id"><option value="">No preference - school assigns a class</option></select></div>
+            <div class="field"><label for="dateOfBirth">Date of birth (optional)</label><input class="form-control" id="dateOfBirth" type="date" autocomplete="bday"></div>
+            <div class="field" style="grid-column:1/-1"><label for="applicationNote">Note for the school (optional)</label><textarea class="form-control" id="applicationNote" maxlength="1000" rows="3" placeholder="Share information that may help the school review your application"></textarea></div>
           </div>
         </section>
         <section class="step-panel" data-step="3" aria-labelledby="successTitle" hidden>
-          <div class="success-mark" aria-hidden="true">✓</div><p class="eyebrow">Application sent</p><h2 id="successTitle" tabindex="-1">Your application is ready for review</h2>
+          <div class="success-mark" aria-hidden="true">OK</div><p class="eyebrow" id="applicationStatusLabel">Application sent</p><h2 id="successTitle" tabindex="-1">Your application is awaiting approval</h2>
           <p id="successText" class="lead">Your school can now review your enrollment application.</p>
           <div class="summary" id="confirmation"></div>
-          <p class="notice" style="margin-top:16px">This frontend demo saves applications on this device. Your school will follow up using the contact details you provided.</p>
-          <div class="wizard-actions"><a class="button full" href="dashboard.html">Continue to student dashboard</a></div>
+          <div class="wizard-actions"><button class="button secondary" id="cancelApplicationButton" type="button">Cancel application</button><a class="button full" href="dashboard.html">Continue to student dashboard</a></div>
         </section>
         <div class="wizard-actions" id="actions"><button class="button secondary" id="backButton" type="button" hidden>Back</button><button class="button" id="nextButton" type="button">Continue</button></div>
       </form>
     </section>
   </main>
-<script>
-(() => {
-  const schools = [
-    { id: "maple-grove", name: "Maple Grove Demo Academy", location: "Lagos, Nigeria", type: "Secondary school" },
-    { id: "bright-future", name: "Bright Future College", location: "Abuja, Nigeria", type: "Primary and secondary" },
-    { id: "community-high", name: "Community High School", location: "Ibadan, Nigeria", type: "Secondary school" }
-  ];
+<script>(() => {
+  const API_URL = "http://localhost:8001";
   const user = (() => { try { return JSON.parse(localStorage.getItem("user") || "null") || {}; } catch { return {}; } })();
+  const token = localStorage.getItem("token");
   const storageKey = "studentApplication:" + (user.id || user.email || "guest");
   const saved = (() => { try { return JSON.parse(localStorage.getItem(storageKey) || "null") || {}; } catch { return {}; } })();
-  const fields = ["firstName", "lastName", "email", "phone", "className", "dateOfBirth", "note"];
   const $ = (id) => document.getElementById(id);
   const form = $("applicationForm"), message = $("message"), next = $("nextButton"), back = $("backButton");
-  let step = saved.status === "submitted" ? 3 : (saved.schoolId ? 2 : 1);
+  const schoolList = $("schoolList");
+  let schools = [];
+  let schoolsLoaded = false;
+  let step = 1;
   let busy = false;
   const role = user.role || localStorage.getItem("selectedRole");
   if (role && role !== "student") { location.replace("dashboard.html"); return; }
-  fields.forEach((id) => { $(id).value = saved[id] || (id === "firstName" ? user.first_name || "" : id === "lastName" ? user.last_name || "" : id === "email" ? user.email || "" : ""); });
-  const schoolList = $("schoolList");
+  $("firstName").value = user.first_name || "";
+  $("lastName").value = user.last_name || "";
+  $("email").value = user.email || "";
+  $("phone").value = user.phone || "";
+  $("dateOfBirth").value = saved.dateOfBirth || "";
+  $("applicationNote").value = saved.note || "";
+  $("studentAuthNotice").hidden = Boolean(token && role === "student");
+
+  function show(text, kind) { message.textContent = text; message.className = "message " + kind; message.hidden = false; message.focus(); }
+
+  async function studentRequest(path, options = {}) {
+    const response = await fetch(API_URL + path, {
+      credentials: "omit",
+      ...options,
+      headers: { Accept: "application/json", ...(options.headers || {}), ...(token ? { Authorization: "Bearer " + token } : {}) },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request could not be completed.");
+    return data;
+  }
+
+  function schoolTypeLabel(type) {
+    return ({ primary: "Primary school", secondary: "Secondary school", both: "Primary and secondary" })[type] || "School";
+  }
+
   function renderSchools(query) {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    const matches = schools.filter((school) => [school.name, school.location, school.type].some((value) => value.toLocaleLowerCase().includes(normalizedQuery)));
     schoolList.replaceChildren();
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const matches = schools.filter((school) => [school.name, school.location, school.school_type].some((value) => (value || "").toLocaleLowerCase().includes(normalizedQuery)));
     matches.forEach((school) => {
       const label = document.createElement("label"); label.className = "school-option";
       const radio = document.createElement("input"); radio.type = "radio"; radio.name = "schoolId"; radio.value = school.id; radio.required = true; radio.checked = saved.schoolId === school.id;
       const copy = document.createElement("span"), title = document.createElement("strong"), detail = document.createElement("small");
-      title.textContent = school.name; detail.textContent = school.location + " · " + school.type; copy.append(title, detail); label.append(radio, copy); schoolList.append(label);
+      title.textContent = school.name; detail.textContent = [school.location || "Location not listed", schoolTypeLabel(school.school_type)].join(" - "); copy.append(title, detail); label.append(radio, copy); schoolList.append(label);
     });
-    $("schoolSearchStatus").textContent = matches.length ? matches.length + (matches.length === 1 ? " school found" : " schools found") : "No schools match your search. Try another name or location.";
+    $("schoolSearchStatus").textContent = matches.length ? matches.length + (matches.length === 1 ? " school found" : " schools found") : schools.length ? "No schools match your search. Try another name or location." : "No approved schools are listed yet.";
   }
-  renderSchools("");
-  $("schoolSearch").addEventListener("input", (event) => renderSchools(event.target.value));
+
+  function showDirectoryError() {
+    schoolList.replaceChildren();
+    const retry = document.createElement("button"); retry.type = "button"; retry.className = "button secondary"; retry.textContent = "Try again"; retry.addEventListener("click", loadSchools);
+    const state = document.createElement("div"); state.className = "notice";
+    const text = document.createElement("p"); text.textContent = "The school directory could not be loaded. Check your connection and try again.";
+    state.append(text, retry); schoolList.append(state);
+    $("schoolSearchStatus").textContent = "School directory unavailable.";
+  }
+
+  function populateRequestedClasses(schoolId) {
+    const select = $("requestedClass");
+    const school = schools.find((item) => item.id === schoolId);
+    select.replaceChildren();
+    const noPreference = document.createElement("option"); noPreference.value = ""; noPreference.textContent = "No preference - school assigns a class"; select.append(noPreference);
+    (school && Array.isArray(school.classes) ? school.classes : []).forEach((schoolClass) => {
+      const option = document.createElement("option"); option.value = schoolClass.id; option.textContent = schoolClass.name; select.append(option);
+    });
+    select.disabled = !school || !school.classes || school.classes.length === 0;
+    if (select.disabled) noPreference.textContent = "No classes listed - school assigns a class";
+    select.value = (school && school.classes || []).some((item) => item.id === saved.requestedClassId) ? saved.requestedClassId : "";
+  }
+
   function persist(status) {
     const data = { ...saved, status: status || saved.status || "draft", updatedAt: new Date().toISOString() };
-    const selected = form.querySelector('input[name="schoolId"]:checked'); data.schoolId = selected ? selected.value : saved.schoolId || "";
-    data.schoolName = (schools.find((school) => school.id === data.schoolId) || {}).name || "";
-    fields.forEach((id) => data[id] = $(id).value.trim());
+    const selected = form.querySelector('input[name="schoolId"]:checked');
+    data.schoolId = selected ? selected.value : saved.schoolId || "";
+    data.schoolName = (schools.find((school) => school.id === data.schoolId) || {}).name || saved.schoolName || "";
+    data.requestedClassId = $("requestedClass").value || "";
+    data.dateOfBirth = $("dateOfBirth").value || "";
+    data.note = $("applicationNote").value.trim();
     localStorage.setItem(storageKey, JSON.stringify(data)); Object.assign(saved, data); return data;
   }
-  function show(text, kind) { message.textContent = text; message.className = "message " + kind; message.hidden = false; message.focus(); }
+
   function render() {
     document.querySelectorAll(".step-panel").forEach((panel) => panel.hidden = Number(panel.dataset.step) !== step);
     const progress = $("progress"); progress.replaceChildren();
     for (let i = 1; i <= 3; i++) { const segment = document.createElement("span"); segment.className = "progress-segment" + (i < step ? " done" : ""); segment.setAttribute("aria-hidden", "true"); progress.append(segment); }
     progress.setAttribute("aria-valuenow", String(step));
-    $("stepCount").textContent = ["Step 1 of 3 · Choose a school", "Step 2 of 3 · Review your application", "Step 3 of 3 · Complete"][step - 1];
+    $("stepCount").textContent = ["Step 1 of 3 - Choose a school", "Step 2 of 3 - Review your application", "Step 3 of 3 - Complete"][step - 1];
     $("actions").hidden = step === 3; back.hidden = step === 1;
-    next.textContent = step === 2 ? "Submit application" : "Continue"; message.hidden = true;
+    next.textContent = step === 2 ? "Submit application" : "Continue";
+    next.disabled = busy || (step === 1 && (!schoolsLoaded || schools.length === 0 || !token || role !== "student"));
+    message.hidden = true;
+    if (step === 2) {
+      $("selectedSchoolName").textContent = saved.schoolName || "Choose a school";
+      populateRequestedClasses(saved.schoolId);
+    }
     if (step === 3) {
-      const data = persist("submitted"); $("successText").textContent = "Your application to " + data.schoolName + " has been saved successfully.";
+      const status = saved.applicationStatus || "pending";
+      const schoolName = saved.schoolName || "your selected school";
+      $("applicationStatusLabel").textContent = status === "approved" ? "Application approved" : status === "rejected" ? "Application not approved" : status === "cancelled" ? "Application cancelled" : "Application sent";
+      $("successTitle").textContent = status === "approved" ? "Your account is linked to the school" : status === "rejected" ? "Contact the school about your application" : status === "cancelled" ? "This application was cancelled" : "Your application is awaiting approval";
+      $("successText").textContent = status === "approved" ? "Your existing student account is now linked to " + schoolName + ". You can sign in to continue." : status === "rejected" ? "Your application to " + schoolName + " was not approved. Contact the school if you need more information." : status === "cancelled" ? "You can submit a new application when you are ready." : "Your application to " + schoolName + " has been sent to the school for review.";
+      $("cancelApplicationButton").hidden = status !== "pending";
       const confirmation = $("confirmation"); confirmation.replaceChildren();
-      [["School", data.schoolName], ["Applicant", (data.firstName + " " + data.lastName).trim()], ["Email", data.email], ["Reference", data.reference]].forEach(([label, value]) => {
-        const item = document.createElement("div"); item.className = "summary-item"; const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = label; dd.textContent = value; item.append(dt, dd); confirmation.append(item);
+      [["School", schoolName], ["Applicant", [user.first_name, user.last_name].filter(Boolean).join(" ")], ["Email", user.email], ["Requested class", saved.requestedClassName || "No preference"], ["Status", status.charAt(0).toUpperCase() + status.slice(1)]].forEach(([label, value]) => {
+        const item = document.createElement("div"); item.className = "summary-item"; const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = label; dd.textContent = value || "Not available"; item.append(dt, dd); confirmation.append(item);
       });
     }
   }
-  function validate() {
-    if (step === 1 && !form.querySelector('input[name="schoolId"]:checked')) { show("Choose a school to continue.", "error"); return false; }
-    if (step === 2) { for (const id of ["firstName", "lastName", "email"]) { const field = $(id); if (!field.value.trim() || !field.checkValidity()) { show("Enter a valid " + field.labels[0].textContent.replace("*", "").trim().toLowerCase() + ".", "error"); field.focus(); return false; } } }
-    return true;
+
+  async function loadMyApplications() {
+    if (!token || role !== "student") return;
+    try {
+      const applications = await studentRequest("/students/me/applications");
+      const current = applications.find((application) => application.status === "pending" || application.status === "approved") || applications[0];
+      if (!current) return;
+      saved.applicationId = current.id;
+      saved.schoolId = current.school_id;
+      saved.schoolName = current.school_name;
+      saved.applicationStatus = current.status;
+      saved.status = current.status === "pending" ? "submitted" : current.status;
+      saved.dateOfBirth = current.date_of_birth || "";
+      saved.note = current.note || "";
+      saved.requestedClassId = current.requested_class ? current.requested_class.id : "";
+      saved.requestedClassName = current.requested_class ? current.requested_class.name : "";
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+      if (current.status === "pending" || current.status === "approved") step = 3;
+      else if ((current.status === "rejected" || current.status === "cancelled") && schools.some((school) => school.id === current.school_id)) step = 2;
+    } catch (error) {
+      const notice = $("studentAuthNotice"); notice.replaceChildren(document.createTextNode("Sign in with a student account to submit and manage enrollment applications. "));
+      const link = document.createElement("a"); link.href = "login.html"; link.textContent = "Sign in"; notice.append(link); notice.hidden = false;
+    }
   }
+
+  async function loadSchools() {
+    schoolsLoaded = false; next.disabled = true; schoolList.replaceChildren();
+    $("schoolSearchStatus").textContent = "Loading approved schools...";
+    const loading = document.createElement("p"); loading.className = "field-hint"; loading.textContent = "Loading schools..."; schoolList.append(loading);
+    try {
+      const response = await fetch(API_URL + "/schools/directory", { headers: { Accept: "application/json" }, credentials: "omit" });
+      const data = await response.json().catch(() => []);
+      if (!response.ok || !Array.isArray(data)) throw new Error("School directory request failed");
+      schools = data.filter((school) => school && typeof school.id === "string" && typeof school.name === "string");
+      schoolsLoaded = true;
+      if (saved.status === "draft" && schools.some((school) => school.id === saved.schoolId)) step = 2;
+      else if (!schools.some((school) => school.id === saved.schoolId) && saved.status !== "submitted") { saved.schoolId = ""; saved.schoolName = ""; step = 1; }
+      renderSchools($("schoolSearch").value);
+      populateRequestedClasses(saved.schoolId);
+      render();
+    } catch (error) { schoolsLoaded = false; showDirectoryError(); next.disabled = true; }
+  }
+
+  async function submitApplication() {
+    const selected = form.querySelector('input[name="schoolId"]:checked');
+    if (!selected) { show("Choose a school to continue.", "error"); step = 1; render(); return; }
+    busy = true; render(); next.textContent = "Submitting application...";
+    try {
+      const result = await studentRequest("/students/me/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ school_id: selected.value, requested_class_id: $("requestedClass").value || null, date_of_birth: $("dateOfBirth").value || null, note: $("applicationNote").value.trim() || null }),
+      });
+      const school = schools.find((item) => item.id === result.school_id);
+      const requestedClass = school && (school.classes || []).find((item) => item.id === $("requestedClass").value);
+      Object.assign(saved, { applicationId: result.id, schoolId: result.school_id, schoolName: result.school_name, applicationStatus: result.status, status: "submitted", requestedClassId: $("requestedClass").value || "", requestedClassName: requestedClass ? requestedClass.name : "", dateOfBirth: $("dateOfBirth").value || "", note: $("applicationNote").value.trim() });
+      localStorage.setItem(storageKey, JSON.stringify(saved)); step = 3; render(); $("successTitle").focus();
+    } catch (error) { show(error.message || "The application could not be submitted.", "error"); }
+    finally {
+      busy = false;
+      if (step < 3) {
+        next.disabled = step === 1 && (!schoolsLoaded || schools.length === 0 || !token || role !== "student");
+        next.textContent = step === 2 ? "Submit application" : "Continue";
+      }
+    }
+  }
+
+  async function cancelApplication() {
+    if (!saved.applicationId || saved.applicationStatus !== "pending" || busy) return;
+    if (!window.confirm("Cancel your pending application to " + (saved.schoolName || "this school") + "?")) return;
+    busy = true; $("cancelApplicationButton").disabled = true;
+    try {
+      await studentRequest("/students/me/applications/" + encodeURIComponent(saved.applicationId) + "/cancel", { method: "POST" });
+      saved.applicationStatus = "cancelled"; saved.status = "cancelled"; saved.applicationId = ""; saved.schoolId = ""; saved.schoolName = "";
+      localStorage.setItem(storageKey, JSON.stringify(saved)); step = 1; render(); show("Your application was cancelled. You can choose a school and apply again.", "success");
+    } catch (error) { show(error.message || "Your application could not be cancelled.", "error"); }
+    finally { busy = false; $("cancelApplicationButton").disabled = false; }
+  }
+
+  $("schoolSearch").addEventListener("input", (event) => renderSchools(event.target.value));
   back.addEventListener("click", () => { if (step > 1 && !busy) { persist(); step--; render(); $(step === 1 ? "schoolTitle" : "detailsTitle").focus(); } });
   next.addEventListener("click", async () => {
-    if (busy || !validate()) return;
-    busy = true; next.disabled = true; next.textContent = step === 2 ? "Submitting…" : "Loading…";
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 250));
-      if (step === 1) { persist(); step = 2; render(); $("detailsTitle").focus(); }
-      else { const data = persist("submitted"); if (!data.reference) { data.reference = "STU-" + Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem(storageKey, JSON.stringify(data)); } step = 3; render(); $("successTitle").focus(); }
-    } catch (error) { show("We couldn't save your application in this browser. Check storage settings and try again.", "error"); }
-    finally { busy = false; if (step < 3) { next.disabled = false; next.textContent = step === 2 ? "Submit application" : "Continue"; } }
+    if (busy) return;
+    if (step === 1) {
+      if (!token || role !== "student") { $("studentAuthNotice").hidden = false; return; }
+      if (!schoolsLoaded) { show("Load the school directory before continuing.", "error"); return; }
+      if (!form.querySelector('input[name="schoolId"]:checked')) { show("Choose a school to continue.", "error"); return; }
+      const selected = form.querySelector('input[name="schoolId"]:checked'); saved.schoolId = selected.value; saved.schoolName = (schools.find((school) => school.id === selected.value) || {}).name || ""; saved.requestedClassId = ""; populateRequestedClasses(selected.value); persist();
+      step = 2; render(); $("detailsTitle").focus(); return;
+    }
+    if (step === 2) await submitApplication();
   });
-  form.addEventListener("input", () => { if (step < 3) persist(); });
-  form.addEventListener("change", () => { if (step < 3) persist(); });
-  if (saved.reference && saved.status === "submitted") step = 3;
-  render();
-})();
-</script>
+  $("cancelApplicationButton").addEventListener("click", cancelApplication);
+  form.addEventListener("change", (event) => {
+    if (step === 1 && event.target.name === "schoolId") {
+      const selected = form.querySelector('input[name="schoolId"]:checked');
+      if (selected) { saved.schoolId = selected.value; saved.schoolName = (schools.find((school) => school.id === selected.value) || {}).name || ""; saved.requestedClassId = ""; }
+      persist();
+    } else if (step === 2) persist();
+  });
+  form.addEventListener("input", () => { if (step === 2) persist(); });
+  render(); loadSchools(); loadMyApplications().then(render);
+})();</script>
 </body>
 </html>

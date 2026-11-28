@@ -241,10 +241,21 @@
                 required
               />
             </div>
-            <div class="notice">
-              Supporting-document upload is not available yet. No file is being
-              uploaded or attached to this application.
-            </div>
+            <div class="field">
+  <label for="applicationDocumentType">Supporting document type</label>
+  <select class="form-control" id="applicationDocumentType">
+    <option value="school_registration">School registration certificate</option>
+    <option value="proof_of_ownership">Proof of school ownership</option>
+    <option value="other">Other supporting document</option>
+  </select>
+</div>
+<div class="field">
+  <label for="applicationDocumentFile">Upload a document (PDF, PNG, JPEG; up to 10 MB)</label>
+  <input class="form-control" id="applicationDocumentFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg">
+</div>
+<button class="button secondary" id="uploadApplicationDocument" type="button">Upload document</button>
+<p id="applicationDocumentStatus" class="field-hint" role="status" aria-live="polite">Supporting documents are optional. Uploaded documents are visible only to you and authorized reviewers.</p>
+<ul id="applicationDocumentList" class="document-list" aria-label="Uploaded supporting documents"></ul>
           </section>
           <section
             class="wizard-step"
@@ -344,6 +355,7 @@
       );
       let isSubmitting = false;
       let applicationReady = false;
+      let applicationDocuments = [];
 
       function showMessage(text, kind) {
         message.textContent = text;
@@ -369,6 +381,90 @@
         localStorage.setItem(dataKey, JSON.stringify(values));
       }
 
+      function renderApplicationDocuments() {
+        const list = document.getElementById("applicationDocumentList");
+        list.replaceChildren();
+        if (!applicationDocuments.length) {
+          const empty = document.createElement("li");
+          empty.textContent = "No supporting documents uploaded.";
+          list.append(empty);
+          return;
+        }
+        applicationDocuments.forEach((item) => {
+          const row = document.createElement("li");
+          const label = document.createElement("span");
+          label.textContent = item.name + " · " + item.document_type.replaceAll("_", " ");
+          const download = document.createElement("button");
+          download.type = "button";
+          download.className = "button secondary";
+          download.textContent = "Download";
+          download.addEventListener("click", () => downloadApplicationDocument(item));
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "button secondary";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", () => removeApplicationDocument(item));
+          row.append(label, download, remove);
+          list.append(row);
+        });
+      }
+
+      async function downloadApplicationDocument(item) {
+        try {
+          const response = await fetch(API_URL + item.url, { headers: { Authorization: "Bearer " + token } });
+          if (!response.ok) throw new Error("The document could not be downloaded.");
+          const objectUrl = URL.createObjectURL(await response.blob());
+          const link = document.createElement("a");
+          link.href = objectUrl;
+          link.download = item.name;
+          link.click();
+          URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+          showMessage(error.message, "error");
+        }
+      }
+
+      async function uploadApplicationDocument() {
+        const input = document.getElementById("applicationDocumentFile");
+        const status = document.getElementById("applicationDocumentStatus");
+        const file = input.files[0];
+        if (!file || !appId) {
+          status.textContent = "Choose a document before uploading.";
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          status.textContent = "Documents must be 10 MB or smaller.";
+          return;
+        }
+        const data = new FormData();
+        data.append("file", file);
+        data.append("document_type", document.getElementById("applicationDocumentType").value);
+        status.textContent = "Uploading document…";
+        document.getElementById("uploadApplicationDocument").disabled = true;
+        try {
+          const result = await request("/applications/" + encodeURIComponent(appId) + "/documents", { method: "POST", body: data });
+          applicationDocuments.push({ ...result, url: "/applications/" + encodeURIComponent(appId) + "/documents/" + encodeURIComponent(result.id) });
+          renderApplicationDocuments();
+          input.value = "";
+          status.textContent = "Document uploaded and saved securely.";
+          if (currentStep === STEP_COUNT) updateReview();
+        } catch (error) {
+          status.textContent = error.message || "The document could not be uploaded.";
+        } finally {
+          document.getElementById("uploadApplicationDocument").disabled = false;
+        }
+      }
+
+      async function removeApplicationDocument(item) {
+        try {
+          await request("/applications/" + encodeURIComponent(appId) + "/documents/" + encodeURIComponent(item.id), { method: "DELETE" });
+          applicationDocuments = applicationDocuments.filter((document) => document.id !== item.id);
+          renderApplicationDocuments();
+          if (currentStep === STEP_COUNT) updateReview();
+        } catch (error) {
+          document.getElementById("applicationDocumentStatus").textContent = error.message;
+        }
+      }
       function updateReview() {
         const entries = [
           [
@@ -423,6 +519,14 @@
             review.appendChild(item);
           });
         });
+        const docsHeading = document.createElement("div");
+        docsHeading.className = "summary-item wide";
+        const docsTitle = document.createElement("dt");
+        docsTitle.textContent = "Supporting documents";
+        const docsCopy = document.createElement("dd");
+        docsCopy.textContent = applicationDocuments.length ? applicationDocuments.map((item) => item.name).join(", ") : "None attached";
+        docsHeading.append(docsTitle, docsCopy);
+        review.append(docsHeading);
       }
 
       function setStep(step, moveFocus) {
@@ -444,6 +548,7 @@
         document.getElementById("prevButton").hidden = currentStep === 1;
         nextButton.textContent =
           currentStep === STEP_COUNT ? "Submit application" : "Continue";
+        renderApplicationDocuments();
         if (currentStep === STEP_COUNT) updateReview();
         message.hidden = true;
         if (moveFocus)
@@ -496,6 +601,8 @@
               { method: "GET" },
             );
             applyValues(saved.form_data || {});
+            applicationDocuments = saved.documents || [];
+            renderApplicationDocuments();
             localStorage.setItem(appKey, appId);
             if (
               saved.status &&
@@ -579,6 +686,7 @@
         });
       }
 
+      document.getElementById("uploadApplicationDocument").addEventListener("click", uploadApplicationDocument);
       document
         .getElementById("prevButton")
         .addEventListener("click", () => setStep(currentStep - 1, true));

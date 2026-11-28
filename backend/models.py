@@ -25,8 +25,10 @@ class User(Base):
     last_name = Column(String(100), nullable=False)
     role = Column(String(20), nullable=True, default="student")
     phone = Column(String(20), nullable=True)
+    profile_picture_key = Column(String(255), nullable=True)
     email_verified = Column(Boolean, default=False)
     email_verification_token = Column(String(255), nullable=True)
+    email_verification_expires = Column(DateTime, nullable=True)
     password_reset_token = Column(String(255), nullable=True)
     password_reset_expires = Column(DateTime, nullable=True)
     is_active = Column(Boolean, default=True)
@@ -91,6 +93,7 @@ class School(Base):
     subjects = relationship("Subject", back_populates="school", cascade="all, delete-orphan")
     subscriptions = relationship("Subscription", back_populates="school", cascade="all, delete-orphan")
     settings = relationship("SchoolSetting", back_populates="school", cascade="all, delete-orphan")
+    class_materials = relationship("ClassMaterial", back_populates="school", cascade="all, delete-orphan")
 
 
 class SchoolLocation(Base):
@@ -116,6 +119,9 @@ class SchoolMembership(Base):
     user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     school_id = Column(String, ForeignKey("schools.id"), nullable=False, index=True)
     role_id = Column(String, ForeignKey("roles.id"), nullable=False, index=True)
+    teacher_role = Column(String(30), nullable=True)
+    form_class_id = Column(String, ForeignKey("classes.id"), nullable=True)
+    subject_ids = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True)
     invited_by = Column(String, ForeignKey("users.id"), nullable=True)
     invitation_token = Column(String(255), nullable=True)
@@ -278,6 +284,7 @@ class Class(Base):
     level = relationship("EducationalLevel", back_populates="classes")
     arms = relationship("ClassArm", back_populates="school_class", cascade="all, delete-orphan")
     subjects = relationship("ClassSubject", back_populates="school_class", cascade="all, delete-orphan")
+    materials = relationship("ClassMaterial", back_populates="school_class", cascade="all, delete-orphan")
 
 
 class StudentEnrollment(Base):
@@ -290,6 +297,8 @@ class StudentEnrollment(Base):
     last_name = Column(String(100), nullable=False)
     email = Column(String(255), nullable=False, index=True)
     phone = Column(String(20), nullable=True)
+    date_of_birth = Column(Date, nullable=True)
+    note = Column(Text, nullable=True)
     requested_class_id = Column(String, ForeignKey("classes.id"), nullable=True)
     assigned_class_id = Column(String, ForeignKey("classes.id"), nullable=True, index=True)
     user_id = Column(String, ForeignKey("users.id"), nullable=True, unique=True, index=True)
@@ -344,6 +353,7 @@ class Subject(Base):
 
     school = relationship("School", back_populates="subjects")
     class_links = relationship("ClassSubject", back_populates="subject", cascade="all, delete-orphan")
+    materials = relationship("ClassMaterial", back_populates="subject", cascade="all, delete-orphan")
 
 
 class ClassSubject(Base):
@@ -357,6 +367,31 @@ class ClassSubject(Base):
 
     school_class = relationship("Class", back_populates="subjects")
     subject = relationship("Subject", back_populates="class_links")
+
+
+class ClassMaterial(Base):
+    __tablename__ = "class_materials"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    school_id = Column(String, ForeignKey("schools.id"), nullable=False, index=True)
+    class_id = Column(String, ForeignKey("classes.id"), nullable=False, index=True)
+    subject_id = Column(String, ForeignKey("subjects.id"), nullable=False, index=True)
+    kind = Column(String(20), nullable=False, index=True)  # note or homework
+    title = Column(String(160), nullable=False)
+    topic = Column(String(160), nullable=True, index=True)
+    content = Column(Text, nullable=False, default="")
+    file_name = Column(String(255), nullable=True)
+    file_path = Column(Text, nullable=True)
+    storage_key = Column(String(255), nullable=True, unique=True)
+    due_at = Column(DateTime, nullable=True)
+    created_by = Column(String, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    school = relationship("School", back_populates="class_materials")
+    school_class = relationship("Class", back_populates="materials")
+    subject = relationship("Subject", back_populates="materials")
+    author = relationship("User")
 
 
 class AttendanceRecord(Base):
@@ -390,6 +425,7 @@ class Assessment(Base):
     session_id = Column(String, ForeignKey("academic_sessions.id"), nullable=True, index=True)
     term_id = Column(String, ForeignKey("academic_terms.id"), nullable=True, index=True)
     title = Column(String(150), nullable=False)
+    topic = Column(String(160), nullable=True, index=True)
     max_score = Column(Float, nullable=False)
     created_by = Column(String, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -532,6 +568,9 @@ class Invitation(Base):
     school_id = Column(String, ForeignKey("schools.id"), nullable=False, index=True)
     email = Column(String(255), nullable=False, index=True)
     role_id = Column(String, ForeignKey("roles.id"), nullable=False, index=True)
+    teacher_role = Column(String(30), nullable=True)
+    form_class_id = Column(String, ForeignKey("classes.id"), nullable=True)
+    subject_ids = Column(Text, nullable=True)
     invited_by = Column(String, ForeignKey("users.id"), nullable=False)
     token = Column(String(255), unique=True, nullable=False, index=True)
     expires_at = Column(DateTime, nullable=False)
@@ -554,6 +593,20 @@ class Notification(Base):
     type = Column(String(50), nullable=True)
     is_read = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User")
+
+
+class UserNotificationPreference(Base):
+    __tablename__ = "user_notification_preferences"
+
+    user_id = Column(String, ForeignKey("users.id"), primary_key=True)
+    in_app_notifications = Column(Boolean, nullable=False, default=True)
+    assignment_notifications = Column(Boolean, nullable=False, default=True)
+    announcement_notifications = Column(Boolean, nullable=False, default=True)
+    timetable_change_notifications = Column(Boolean, nullable=False, default=True)
+    school_update_notifications = Column(Boolean, nullable=False, default=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     user = relationship("User")
 

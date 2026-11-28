@@ -51,6 +51,9 @@
   document.querySelectorAll("[data-student-route]").forEach((link) => link.addEventListener("click", () => {
     sessionStorage.setItem("studentPageDirection", link.dataset.studentDirection || "forward");
   }));
+  document.getElementById("classesList")?.addEventListener("click", (event) => {
+    if (event.target.closest("a.subject-card")) sessionStorage.setItem("studentPageDirection", "forward");
+  });
 
   document.getElementById("signOutButton")?.addEventListener("click", async (event) => {
     event.currentTarget.disabled = true;
@@ -80,13 +83,134 @@
     if (application) {
       document.getElementById("enrollmentTitle").textContent = application.status === "submitted" ? "Application submitted" : "Continue your application";
       document.getElementById("enrollmentCopy").textContent = application.status === "submitted"
-        ? "Your application to " + (application.schoolName || "your selected school") + " is saved on this device."
-        : "Your application draft is saved on this device.";
+        ? "Your application to " + (application.schoolName || "your selected school") + " was submitted and is awaiting school review."
+        : "Your application draft is saved in this browser.";
       document.getElementById("enrollmentLink").textContent = application.status === "submitted" ? "View application" : "Continue application";
     }
   }
 
-  if (currentPage === "class-detail") document.querySelector("#subjectName").textContent = new URLSearchParams(location.search).get("subject") || "Subject";
+  if (currentPage === "classes") loadClasses();
+  if (currentPage === "class-detail") loadSubjectMaterials();
+
+  async function studentRequest(path) {
+    const token = localStorage.getItem("token");
+    const response = await fetch(API_URL + path, {
+      credentials:"include",
+      headers:token ? { Authorization:"Bearer " + token } : {},
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "The request could not be completed.");
+    return data;
+  }
+
+  async function loadClasses() {
+    const status = document.getElementById("classesStatus");
+    const list = document.getElementById("classesList");
+    try {
+      const classes = await studentRequest("/students/me/classes");
+      list.replaceChildren();
+      if (!classes.length || !classes.some((item) => item.subjects && item.subjects.length)) {
+        status.textContent = "No subjects are assigned to your class yet. Ask your school administrator to connect your class and subjects.";
+        status.hidden = false;
+        return;
+      }
+      classes.forEach((schoolClass) => {
+        if (!schoolClass.subjects || !schoolClass.subjects.length) return;
+        const section = document.createElement("section");
+        section.className = "student-class-group";
+        const heading = document.createElement("h2");
+        heading.textContent = schoolClass.name;
+        const cards = document.createElement("div");
+        cards.className = "subject-list";
+        schoolClass.subjects.forEach((subject) => {
+          const card = document.createElement("a");
+          card.className = "subject-card";
+          card.href = "student-class.html?class_id=" + encodeURIComponent(schoolClass.id) + "&subject_id=" + encodeURIComponent(subject.id);
+          card.dataset.studentRoute = "";
+          const icon = document.createElement("span"); icon.className = "subject-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = (subject.code || subject.name.slice(0, 2)).toUpperCase();
+          const copy = document.createElement("span"), name = document.createElement("strong"), details = document.createElement("small");
+          name.textContent = subject.name; details.textContent = "Open notes and homework"; copy.append(name, details); card.append(icon, copy); cards.append(card);
+        });
+        section.append(heading, cards); list.append(section);
+      });
+      status.hidden = true;
+    } catch (error) {
+      status.textContent = error.message || "Your classes could not be loaded. Check your connection and try again.";
+      status.className = "student-empty error";
+      status.hidden = false;
+    }
+  }
+
+  async function loadSubjectMaterials() {
+    const status = document.getElementById("subjectStatus");
+    const params = new URLSearchParams(location.search);
+    const classId = params.get("class_id"), subjectId = params.get("subject_id");
+    if (!classId || !subjectId) {
+      status.textContent = "Choose a subject from Classes to view its materials.";
+      return;
+    }
+    try {
+      const path = "/students/me/classes/" + encodeURIComponent(classId) + "/subjects/" + encodeURIComponent(subjectId) + "/materials";
+      const data = await studentRequest(path);
+      document.getElementById("subjectName").textContent = data.subject.name;
+      document.getElementById("className").textContent = data.class.name;
+      renderMaterials("subjectNotes", data.notes || [], "No notes have been posted for this subject yet.");
+      renderMaterials("subjectHomework", data.homework || [], "No homework has been posted for this subject yet.");
+      status.hidden = true;
+    } catch (error) {
+      status.textContent = error.message || "Subject materials could not be loaded. Check your connection and try again.";
+      status.className = "student-empty error";
+      status.hidden = false;
+    }
+  }
+
+  function renderMaterials(containerId, materials, emptyText) {
+    const container = document.getElementById(containerId);
+    container.replaceChildren();
+    if (!materials.length) { const empty = document.createElement("p"); empty.className = "muted"; empty.textContent = emptyText; container.append(empty); return; }
+    const topics = new Map();
+    materials.forEach((material) => {
+      const topic = material.topic || "General";
+      if (!topics.has(topic)) topics.set(topic, []);
+      topics.get(topic).push(material);
+    });
+    topics.forEach((topicMaterials, topic) => {
+      const group = document.createElement("section");
+      group.className = "student-topic-group";
+      const heading = document.createElement("h3");
+      heading.textContent = topic;
+      group.appendChild(heading);
+      topicMaterials.forEach((material) => {
+      const item = document.createElement("article"); item.className = "homework-row";
+      const title = document.createElement("strong");
+      title.textContent = material.title; item.append(title);
+      if (material.content) { const content = document.createElement("p"); content.textContent = material.content; item.append(content); }
+      if (material.has_file) {
+        const download = document.createElement("button");
+        download.type = "button"; download.className = "button secondary"; download.textContent = "Download PDF";
+        download.addEventListener("click", async () => {
+          download.disabled = true;
+          try {
+            const token = localStorage.getItem("token");
+            const response = await fetch(API_URL + "/students/me/materials/" + encodeURIComponent(material.id) + "/download", { credentials:"include", headers:token ? { Authorization:"Bearer " + token } : {} });
+            if (!response.ok) throw new Error("The PDF could not be downloaded.");
+            const objectUrl = URL.createObjectURL(await response.blob());
+            const link = document.createElement("a");
+            link.href = objectUrl; link.download = material.file_name || (material.title + ".pdf");
+            document.body.append(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+          } catch (error) {
+            download.textContent = error.message || "Download failed";
+          } finally { download.disabled = false; }
+        });
+        item.append(download);
+      }
+      if (material.kind === "homework" && material.due_at) { const due = document.createElement("p"); due.textContent = "Due " + new Intl.DateTimeFormat(undefined, { dateStyle:"medium" }).format(new Date(material.due_at)); item.append(due); }
+      group.append(item);
+      });
+      container.appendChild(group);
+    });
+  }
 
   if (currentPage === "grades") loadGrades();
   async function loadGrades() {

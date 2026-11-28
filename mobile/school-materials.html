@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class materials · S-SPACE</title>
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="onboarding.css?v=8">
+  <style>
+    .materials-wrap { max-width:920px; padding:24px 0 80px; }
+    .materials-card { margin-top:20px; padding:clamp(20px,4vw,32px); border:1px solid var(--line); border-radius:18px; background:var(--surface); box-shadow:var(--shadow); }
+    .materials-list { display:grid; gap:12px; margin-top:18px; }
+    .material-item { padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+    .material-item h3 { margin:8px 0 4px; font-size:17px; }
+    .material-copy { color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .material-meta { color:var(--muted); font-size:12px; }
+    .material-actions { display:flex; gap:8px; margin-top:12px; }
+    .material-actions .button { min-height:38px; }
+    @media (max-width:600px) { .materials-wrap { padding-top:12px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="school-dashboard.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a>
+    <a class="quiet-link" href="school-dashboard.html">Back to dashboard</a>
+  </header>
+  <main class="shell materials-wrap">
+    <p class="eyebrow">School management</p>
+    <h1>Class materials</h1>
+    <p class="lead">Publish notes and homework for subjects assigned to your classes.</p>
+    <p class="message" id="materialsMessage" role="status" aria-live="polite" hidden></p>
+    <section class="materials-card" aria-labelledby="editorTitle">
+      <h2 id="editorTitle">Add class material</h2>
+      <form id="materialForm" novalidate>
+        <div class="field-grid">
+          <div class="field"><label for="classSelect">Class *</label><select class="form-control" id="classSelect" required><option value="">Loading classes…</option></select></div>
+          <div class="field"><label for="subjectSelect">Subject *</label><select class="form-control" id="subjectSelect" required disabled><option value="">Choose a class first</option></select></div>
+          <div class="field"><label for="kindSelect">Material type *</label><select class="form-control" id="kindSelect" required><option value="note">Class note</option><option value="homework">Homework</option></select></div>
+          <div class="field"><label for="dueAt">Due date <span class="muted">(homework only)</span></label><input class="form-control" id="dueAt" type="datetime-local"></div>
+        </div>
+        <div class="field"><label for="titleInput">Title *</label><input class="form-control" id="titleInput" maxlength="160" required></div>
+        <div class="field"><label for="contentInput">Instructions or notes *</label><textarea class="form-control" id="contentInput" maxlength="10000" required></textarea></div>
+        <div class="dashboard-actions"><button class="button" id="saveButton" type="submit">Publish material</button><button class="button secondary" id="cancelEdit" type="button" hidden>Cancel edit</button></div>
+      </form>
+    </section>
+    <section class="materials-card" aria-labelledby="publishedTitle">
+      <h2 id="publishedTitle">Published materials</h2>
+      <p class="muted">Edit or remove notes and homework already shared with students.</p>
+      <div class="student-empty" id="materialsLoading" role="status" aria-live="polite">Loading materials…</div>
+      <div class="materials-list" id="materialsList"></div>
+    </section>
+  </main>
+<script>
+(() => {
+  const API_URL = "http://localhost:8001";
+  const $ = (id) => document.getElementById(id);
+  const form = $("materialForm"), classSelect = $("classSelect"), subjectSelect = $("subjectSelect");
+  const list = $("materialsList"), message = $("materialsMessage");
+  let classes = [], subjects = [], materials = [], editingId = null;
+  function notify(text, kind) { message.textContent = text; message.className = "message " + (kind || "success"); message.hidden = false; }
+  async function request(path, options) {
+    const token = localStorage.getItem("token");
+    const response = await fetch(API_URL + path, { credentials:"include", ...options, headers:{ ...(options && options.headers), ...(token ? { Authorization:"Bearer " + token } : {}) } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "The request could not be completed.");
+    return data;
+  }
+  function refreshSubjects(selectedId) {
+    const classId = classSelect.value;
+    const available = subjects.filter((subject) => subject.class_ids.includes(classId));
+    subjectSelect.replaceChildren(new Option(available.length ? "Choose a subject" : "No subjects assigned", ""));
+    available.forEach((subject) => subjectSelect.add(new Option(subject.name, subject.id)));
+    subjectSelect.disabled = !available.length;
+    if (selectedId && available.some((subject) => subject.id === selectedId)) subjectSelect.value = selectedId;
+  }
+  function resetForm() {
+    editingId = null; form.reset(); $("editorTitle").textContent = "Add class material"; $("saveButton").textContent = "Publish material"; $("cancelEdit").hidden = true; refreshSubjects();
+  }
+  function beginEdit(material) {
+    editingId = material.id; classSelect.value = material.class_id; refreshSubjects(material.subject_id);
+    $("kindSelect").value = material.kind; $("titleInput").value = material.title; $("contentInput").value = material.content;
+    $("dueAt").value = material.due_at ? new Date(material.due_at).toISOString().slice(0,16) : "";
+    $("editorTitle").textContent = "Edit class material"; $("saveButton").textContent = "Save changes"; $("cancelEdit").hidden = false; window.scrollTo({ top:0, behavior:"smooth" });
+  }
+  function renderMaterials() {
+    list.replaceChildren();
+    $("materialsLoading").hidden = materials.length > 0;
+    $("materialsLoading").textContent = materials.length ? "" : "No class materials have been published yet.";
+    materials.forEach((material) => {
+      const article = document.createElement("article"); article.className = "material-item";
+      const meta = document.createElement("p"); meta.className = "material-meta"; meta.textContent = material.class_name + " · " + material.subject_name + " · " + (material.kind === "homework" ? "Homework" : "Note");
+      const title = document.createElement("h3"); title.textContent = material.title;
+      const content = document.createElement("p"); content.className = "material-copy"; content.textContent = material.content;
+      article.append(meta, title, content);
+      if (material.due_at) { const due = document.createElement("p"); due.className = "material-meta"; due.textContent = "Due " + new Intl.DateTimeFormat(undefined, { dateStyle:"medium", timeStyle:"short" }).format(new Date(material.due_at)); article.append(due); }
+      const actions = document.createElement("div"); actions.className = "material-actions";
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "button secondary"; edit.textContent = "Edit"; edit.addEventListener("click", () => beginEdit(material));
+      const remove = document.createElement("button"); remove.type = "button"; remove.className = "button secondary"; remove.textContent = "Delete"; remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        try { await request("/schools/me/class-materials/" + encodeURIComponent(material.id), { method:"DELETE" }); materials = materials.filter((item) => item.id !== material.id); renderMaterials(); notify("Material deleted."); }
+        catch (error) { notify(error.message, "error"); remove.disabled = false; }
+      });
+      actions.append(edit, remove); article.append(actions); list.append(article);
+    });
+  }
+  classSelect.addEventListener("change", () => refreshSubjects());
+  $("cancelEdit").addEventListener("click", resetForm);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault(); message.hidden = true;
+    if (!form.reportValidity()) return;
+    const dueValue = $("dueAt").value;
+    const payload = { class_id:classSelect.value, subject_id:subjectSelect.value, kind:$("kindSelect").value, title:$("titleInput").value.trim(), content:$("contentInput").value.trim(), due_at:dueValue ? new Date(dueValue).toISOString() : null };
+    const button = $("saveButton"); button.disabled = true; button.textContent = editingId ? "Saving…" : "Publishing…";
+    try {
+      await request(editingId ? "/schools/me/class-materials/" + encodeURIComponent(editingId) : "/schools/me/class-materials", { method:editingId ? "PUT" : "POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(payload) });
+      resetForm(); materials = await request("/schools/me/class-materials"); renderMaterials(); notify("Class material saved.");
+    } catch (error) { notify(error.message, "error"); }
+    finally { button.disabled = false; button.textContent = editingId ? "Save changes" : "Publish material"; }
+  });
+  async function initialize() {
+    try {
+      const school = await request("/schools/me");
+      classes = school.setup.classes || []; subjects = school.setup.subjects || [];
+      classSelect.replaceChildren(new Option(classes.length ? "Choose a class" : "No classes found", ""));
+      classes.forEach((item) => classSelect.add(new Option(item.name, item.id)));
+      refreshSubjects();
+      materials = await request("/schools/me/class-materials"); renderMaterials();
+    } catch (error) {
+      $("materialsLoading").textContent = error.message || "Sign in with a school administrator account to manage materials.";
+      notify(error.message, "error");
+    }
+  }
+  initialize();
+})();
+</script>
+</body>
+</html>

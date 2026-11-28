@@ -50,6 +50,26 @@ class UserResponse(BaseModel):
         from_attributes = True
 
 
+class TeacherProfileUpdate(BaseModel):
+    first_name: str = Field(..., min_length=1, max_length=100)
+    last_name: str = Field(..., min_length=1, max_length=100)
+    phone: Optional[str] = Field(None, max_length=20)
+
+
+class TeacherPasswordChange(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=72)
+    new_password: str = Field(..., min_length=8, max_length=72)
+    confirm_password: str = Field(..., min_length=8, max_length=72)
+
+
+class TeacherNotificationPreferencesUpdate(BaseModel):
+    in_app_notifications: bool
+    assignment_notifications: bool
+    announcement_notifications: bool
+    timetable_change_notifications: bool
+    school_update_notifications: bool
+
+
 class TokenResponse(BaseModel):
     access_token: str
     refresh_token: Optional[str] = None
@@ -196,6 +216,15 @@ class SchoolSubjectWrite(BaseModel):
     class_ids: List[str] = Field(default_factory=list)
 
 
+class ClassMaterialWrite(BaseModel):
+    class_id: str = Field(..., min_length=1)
+    subject_id: str = Field(..., min_length=1)
+    kind: Literal["note", "homework"]
+    title: str = Field(..., min_length=1, max_length=160)
+    content: str = Field(..., min_length=1, max_length=10000)
+    due_at: Optional[datetime] = None
+
+
 class SchoolAcademicSessionWrite(BaseModel):
     name: str = Field(..., min_length=1, max_length=50)
     is_current: bool = False
@@ -222,6 +251,16 @@ class AssessmentCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=150)
     class_id: str = Field(..., min_length=1)
     subject_id: str = Field(..., min_length=1)
+    max_score: float = Field(..., gt=0, allow_inf_nan=False)
+    topic: str = Field("", max_length=160)
+    session_id: Optional[str] = None
+    term_id: Optional[str] = None
+
+
+class TeacherAssessmentCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=150)
+    subject_id: str = Field(..., min_length=1)
+    topic: str = Field(..., min_length=1, max_length=160)
     max_score: float = Field(..., gt=0, allow_inf_nan=False)
     session_id: Optional[str] = None
     term_id: Optional[str] = None
@@ -256,7 +295,16 @@ class StudentApplicationCreate(BaseModel):
     last_name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
     phone: Optional[str] = Field(None, max_length=20)
-    requested_class_id: Optional[str] = None
+    date_of_birth: Optional[date] = None
+    note: Optional[str] = Field(None, max_length=1000)
+    requested_class_id: Optional[str] = Field(None, max_length=100)
+
+
+class StudentSelfApplicationCreate(BaseModel):
+    school_id: str = Field(..., min_length=1, max_length=100)
+    requested_class_id: Optional[str] = Field(None, max_length=100)
+    date_of_birth: Optional[date] = None
+    note: Optional[str] = Field(None, max_length=1000)
 
 
 class StudentApplicationImport(BaseModel):
@@ -269,6 +317,15 @@ class StudentEnrollmentApproval(BaseModel):
 
 class StaffInvitationCreate(BaseModel):
     email: EmailStr
+    teacher_role: Literal["subject_teacher", "form_teacher"] = "subject_teacher"
+    form_class_id: Optional[str] = None
+    subject_ids: List[str] = Field(default_factory=list)
+
+
+class StaffTeacherAssignmentWrite(BaseModel):
+    teacher_role: Literal["subject_teacher", "form_teacher"]
+    form_class_id: Optional[str] = None
+    subject_ids: List[str] = Field(default_factory=list)
 
 
 class StaffInvitationPreview(BaseModel):

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify email · S-SPACE</title>
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="onboarding.css?v=8">
+  <style>.verify-page{max-width:520px;padding:40px 0}.verify-card{padding:clamp(24px,5vw,38px);border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}.verify-card h1{font-size:clamp(28px,5vw,38px)}.verify-status{margin:16px 0;padding:12px;border-radius:8px;background:var(--surface-muted);color:var(--ink)}.verify-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}</style>
+</head>
+<body>
+  <header class="site-header shell"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a></header>
+  <main class="shell verify-page"><section class="verify-card">
+    <p class="eyebrow">School administrator onboarding</p>
+    <h1 id="title">Verify your email</h1>
+    <p id="copy">Use the link we emailed you to verify your address before starting a school application.</p>
+    <p class="verify-status" id="status" role="status" aria-live="polite" hidden></p>
+    <form id="resendForm" hidden><label class="field" for="email">Account email<input class="form-control" id="email" type="email" autocomplete="email" required></label><button class="button" id="resendButton" type="submit">Resend verification email</button></form>
+    <div class="verify-actions" id="actions"><a class="button secondary" href="login.html">Sign in</a><a class="button" href="school-wizard.html" id="continueLink" hidden>Continue school application</a></div>
+  </section></main>
+  <script>
+    const API_URL = "http://localhost:8001";
+    const statusBox = document.getElementById("status");
+    const form = document.getElementById("resendForm");
+    const params = new URLSearchParams(location.search);
+    function showStatus(text, kind) { statusBox.textContent = text; statusBox.dataset.kind = kind; statusBox.hidden = false; }
+    if (params.has("token")) {
+      document.getElementById("copy").textContent = "Verifying your email address…";
+      fetch(API_URL + "/auth/verify-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: params.get("token") }) })
+        .then(async (response) => { const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.detail || "This verification link is invalid or has expired."); return result; })
+        .then(() => { showStatus("Your email is verified. You can continue your school application.", "success"); document.getElementById("continueLink").hidden = false; document.getElementById("copy").textContent = "Your school administrator account is ready for application setup."; })
+        .catch((error) => { showStatus(error.message, "error"); form.hidden = false; });
+      history.replaceState(null, "", location.pathname);
+    } else {
+      form.hidden = false;
+      try { const user = JSON.parse(localStorage.getItem("user") || "null"); if (user && user.email) document.getElementById("email").value = user.email; } catch {}
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault(); if (!form.reportValidity()) return;
+      const button = document.getElementById("resendButton"); button.disabled = true;
+      try {
+        const response = await fetch(API_URL + "/auth/resend-verification", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: document.getElementById("email").value.trim() }) });
+        const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.detail || "Email could not be sent. Try again later.");
+        showStatus("If the account needs verification, a new link has been sent. Check your inbox.", "success");
+      } catch (error) { showStatus(error.message, "error"); }
+      finally { button.disabled = false; }
+    });
+  </script>
+</body>
+</html>

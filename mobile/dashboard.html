@@ -107,6 +107,218 @@
     .profile-detail span:first-child { color:var(--muted); }
     .feed-demo-note { color:var(--muted); font-size:12px; }
     body:has(#studentWorkspace:not([hidden])) { padding-bottom:90px; }
+    body.teacher-mode .dashboard-wrap { max-width: 1040px; padding: 18px 0 64px; }
+    #gettingStartedGrid[hidden] { display: none; }
+    .teacher-workspace[hidden], .teacher-page[hidden] { display: none; }
+    .teacher-layout { display: grid; grid-template-columns: 226px minmax(0, 1fr); align-items: start; gap: 18px; }
+    .teacher-sidebar, .teacher-topbar, .teacher-panel, .teacher-stat { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--card-shadow); }
+    .teacher-sidebar { position: sticky; top: 18px; min-height: 540px; padding: 18px 12px; }
+    .teacher-mobile-nav { display: none; }
+    .teacher-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; color: var(--ink); font-weight: 750; }
+    .teacher-brand-mark, .teacher-nav-icon, .teacher-avatar, .teacher-empty-mark, .teacher-task-icon { display: grid; flex: 0 0 auto; place-items: center; font-weight: 800; }
+    .teacher-brand-mark { width: 34px; height: 34px; border-radius: 11px; color: white; background: var(--blue); font-size: 12px; }
+    .teacher-nav-label { margin: 5px 10px 8px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .teacher-nav { display: grid; gap: 5px; }
+    .teacher-nav button { display: flex; min-height: 43px; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 9px; color: var(--muted); background: transparent; text-align: left; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+    .teacher-nav button:hover { color: var(--ink); background: var(--paper); }
+    .teacher-nav button[aria-current="page"] { color: var(--blue-dark); background: color-mix(in srgb, var(--blue) 9%, var(--surface)); }
+    .teacher-nav-icon { width: 25px; height: 25px; border-radius: 7px; background: color-mix(in srgb, var(--blue) 9%, var(--surface)); font-size: 9px; }
+    .teacher-sidebar-foot { position: absolute; right: 12px; bottom: 15px; left: 12px; padding: 13px 10px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .teacher-sidebar-foot strong, .teacher-user strong, .teacher-user small { display: block; }
+    .teacher-sidebar-foot strong { margin-bottom: 3px; color: var(--ink); font-size: 12px; }
+    .teacher-main { min-width: 0; }
+    .teacher-topbar { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; padding: 10px 16px; }
+    .teacher-breadcrumb { color: var(--muted); font-size: 12px; }
+    .teacher-breadcrumb strong { color: var(--ink); }
+    .teacher-user { display: flex; align-items: center; gap: 9px; }
+    .teacher-avatar { width: 34px; height: 34px; border-radius: 50%; color: var(--blue-dark); background: color-mix(in srgb, var(--blue) 12%, var(--surface)); font-size: 11px; }
+    .teacher-user strong { font-size: 12px; }
+    .teacher-user small { color: var(--muted); font-size: 10px; }
+    .teacher-welcome { position: relative; overflow: hidden; padding: clamp(23px, 4vw, 36px); border: 1px solid var(--line); border-radius: 16px; background: var(--warm); }
+    .teacher-welcome::after { position: absolute; top: -68px; right: -22px; width: 190px; height: 190px; border: 1px solid rgba(19,124,120,.14); border-radius: 50%; box-shadow: 0 0 0 22px rgba(19,124,120,.04), 0 0 0 48px rgba(19,124,120,.025); content: ""; pointer-events: none; }
+    .teacher-welcome-copy { position: relative; z-index: 1; max-width: 650px; }
+    .teacher-welcome h1 { margin-bottom: 9px; font-size: clamp(28px, 4.5vw, 39px); }
+    .teacher-welcome .lead { margin-bottom: 0; font-size: 15px; }
+    .teacher-status-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin: 14px 0; }
+    .teacher-overview { display: grid; gap: 14px; }
+    .teacher-overview-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+    .teacher-overview-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .teacher-overview-empty { min-height: 135px; }
+    .teacher-overview-link { flex: 0 0 auto; }
+    .teacher-overview-class-status { margin-bottom: 12px; }
+    .teacher-overview-class-status[hidden] { display: none; }
+    .teacher-overview-class-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .teacher-overview-announcements .student-feed-stream { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .teacher-stat { min-width: 0; padding: 14px 16px; }
+    .teacher-stat span, .teacher-stat strong { display: block; }
+    .teacher-stat span { color: var(--muted); font-size: 11px; }
+    .teacher-stat strong { margin-top: 4px; font-size: 13px; }
+    .teacher-content-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(220px, .85fr); gap: 14px; margin-top: 14px; }
+    .teacher-panel { min-width: 0; padding: 20px; }
+    .teacher-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .teacher-panel-heading h2 { margin: 0; font-size: 18px; }
+    .teacher-panel-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .teacher-empty { padding: 18px; border: 1px dashed var(--line); border-radius: 10px; background: var(--paper); }
+    .teacher-empty-mark, .teacher-task-icon { width: 32px; height: 32px; margin-bottom: 10px; border-radius: 9px; color: var(--teal); background: color-mix(in srgb, var(--teal) 10%, var(--surface)); font-size: 10px; }
+    .teacher-empty strong, .teacher-task strong, .teacher-task small { display: block; }
+    .teacher-empty strong { margin-bottom: 4px; font-size: 13px; }
+    .teacher-empty p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .teacher-task { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); }
+    .teacher-task:first-child { padding-top: 0; border-top: 0; }
+    .teacher-task-icon { flex: 0 0 28px; width: 28px; height: 28px; margin: 0; }
+    .teacher-task strong { font-size: 12px; }
+    .teacher-task small { margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .teacher-account-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 14px; }
+    .teacher-profile-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .teacher-profile-card h2 { margin: 10px 0 4px; font-size: 19px; }
+    .teacher-profile-card p { margin-bottom: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .teacher-profile-details { display: grid; gap: 11px; }
+    .teacher-account-page { display: grid; gap: 14px; }
+    .teacher-account-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(120deg, var(--surface), var(--warm)); }
+    .teacher-account-avatar-wrap { position: relative; width: 72px; height: 72px; }
+    .teacher-account-avatar, .teacher-account-avatar-fallback { width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 50%; object-fit: cover; color: var(--blue-dark); background: color-mix(in srgb, var(--blue) 12%, var(--surface)); }
+    .teacher-account-avatar-fallback { display: grid; place-items: center; font-size: 20px; font-weight: 800; }
+    .teacher-account-hero h3 { margin: 0 0 4px; font-size: 19px; }
+    .teacher-account-hero p { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .teacher-account-section { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--card-shadow); }
+    .teacher-account-section h3 { margin: 0 0 5px; font-size: 16px; }
+    .teacher-account-section > p { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .teacher-account-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .teacher-account-form .field { margin: 0; }
+    .teacher-account-form .wide { grid-column: 1 / -1; }
+    .teacher-account-actions { display: flex; align-items: center; gap: 12px; grid-column: 1 / -1; flex-wrap: wrap; }
+    .teacher-account-status { min-height: 1.3em; margin: 0; color: var(--muted); font-size: 12px; }
+    .teacher-account-status[data-state="error"] { color: #b42318; }
+    .teacher-account-status[data-state="success"] { color: var(--teal); }
+    .teacher-account-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .teacher-account-switches { display: grid; gap: 0; }
+    .teacher-account-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .teacher-account-switch:first-child { border-top: 0; }
+    .teacher-account-switch strong, .teacher-account-switch small { display: block; }
+    .teacher-account-switch strong { font-size: 13px; }
+    .teacher-account-switch small { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .teacher-account-switch input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--teal); }
+    .teacher-account-readonly-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+    .teacher-account-readonly-grid .teacher-profile-detail strong { text-align: right; overflow-wrap: anywhere; }
+    .teacher-account-unavailable { margin-top: 14px; padding: 13px 15px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); background: var(--paper); font-size: 12px; line-height: 1.55; }
+    .teacher-account-unavailable strong { color: var(--ink); }
+
+    .teacher-profile-detail { display: flex; justify-content: space-between; gap: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .teacher-profile-detail:last-child { padding-bottom: 0; border-bottom: 0; }
+    .teacher-account-page { display:grid; gap:14px; }
+    .teacher-account-heading h1 { margin:0 0 5px; font-size:clamp(24px,3vw,32px); }
+    .teacher-account-heading p:last-child { margin:0; color:var(--muted); }
+    .teacher-account-nav { position:sticky; top:8px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:7px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+    .teacher-account-nav a { padding:8px 11px; border-radius:8px; color:var(--muted); font-size:12px; font-weight:650; text-decoration:none; }
+    .teacher-account-nav a:hover,.teacher-account-nav a:focus-visible { color:var(--blue-dark); background:var(--paper); }
+    .teacher-account-section { scroll-margin-top:78px; }
+    .teacher-account-status { display:inline-flex; align-items:center; min-height:27px; padding:4px 10px; border-radius:999px; color:var(--teal); background:color-mix(in srgb,var(--teal) 11%,var(--surface)); font-size:11px; font-weight:750; }
+    .teacher-account-summary { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr); gap:18px; padding:4px 0 20px; border-bottom:1px solid var(--line); }
+    .teacher-account-identity { display:flex; align-items:center; gap:14px; min-width:0; }
+    .teacher-account-photo { position:relative; display:grid; width:76px; height:76px; flex:0 0 76px; place-items:center; overflow:hidden; border:1px solid var(--line); border-radius:50%; color:var(--blue-dark); background:color-mix(in srgb,var(--blue) 12%,var(--surface)); font-size:20px; font-weight:800; }
+    .teacher-account-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .teacher-account-identity h3 { margin:0 0 4px; font-size:18px; }
+    .teacher-account-identity p { margin:0 0 4px; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+    .teacher-account-verified { color:var(--teal); font-size:11px; font-weight:700; }
+    .teacher-account-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; margin:0; }
+    .teacher-account-facts>div { display:grid; gap:4px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .teacher-account-facts dt { color:var(--muted); font-size:11px; }
+    .teacher-account-facts dd { margin:0; color:var(--ink); font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+    .teacher-account-form { margin-top:18px; }
+    .teacher-account-form fieldset,.teacher-preferences-form fieldset { min-width:0; margin:0; padding:0; border:0; }
+    .teacher-account-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .teacher-account-form-grid .field { margin:0; }
+    .teacher-account-field-note { display:grid; gap:4px; margin-top:13px; font-size:12px; }
+    .teacher-account-field-note span { color:var(--ink); font-weight:650; }
+    .teacher-account-field-note p,.teacher-account-hint { margin:0; color:var(--muted); font-size:11px; }
+    .teacher-account-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .teacher-account-actions > [hidden] { display:none !important; }
+    .teacher-account-feedback { margin:12px 0 0; color:var(--teal); font-size:12px; }
+    .teacher-account-feedback.error { color:#b42336; }
+    .teacher-assignment-summary { margin-top:22px; padding-top:15px; border-top:1px solid var(--line); }
+    .teacher-assignment-summary .section-kicker { margin-bottom:10px; }
+    .teacher-account-unavailable { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
+    .teacher-account-unavailable>div { padding:13px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
+    .teacher-account-unavailable strong,.teacher-preference-row strong { display:block; font-size:12px; }
+    .teacher-account-unavailable p,.teacher-preference-row small { display:block; margin:4px 0 0; color:var(--muted); font-size:11px; line-height:1.45; }
+    .teacher-preferences-form legend { margin-bottom:9px; color:var(--ink); font-size:13px; font-weight:750; }
+    .teacher-preference-row { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:54px; padding:9px 0; border-top:1px solid var(--line); cursor:pointer; }
+    .teacher-preference-row input { width:18px; height:18px; flex:0 0 auto; accent-color:var(--teal); }
+    .teacher-preference-disabled { color:var(--muted); cursor:not-allowed; }
+    .teacher-preference-options { padding-left:15px; }
+    .teacher-theme-preference { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:18px; padding-top:15px; border-top:1px solid var(--line); }
+    .teacher-theme-preference label strong,.teacher-theme-preference label span { display:block; }
+    .teacher-theme-preference label strong { font-size:12px; }
+    .teacher-theme-preference label span { margin-top:3px; color:var(--muted); font-size:11px; }
+    .teacher-theme-preference select { width:min(200px,50%); }
+    .teacher-account-meta { max-width:780px; }
+
+    .teacher-profile-detail span { color: var(--muted); }
+    .teacher-class-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .teacher-class-card { width: 100%; padding: 17px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); box-shadow: var(--card-shadow); text-align: left; cursor: pointer; }
+    .teacher-class-card:hover { border-color: var(--teal); }
+    .teacher-class-card strong, .teacher-class-card small { display: block; }
+    .teacher-class-card strong { font-size: 15px; }
+    .teacher-class-card small { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .teacher-class-back { margin-bottom: 14px; }
+    .teacher-class-overview { display: grid; gap: 14px; }
+    .teacher-class-overview-heading { padding: 23px 26px; }
+    .teacher-topic-group { padding-top: 11px; border-top: 1px solid var(--line); }
+    .teacher-topic-group:first-child { padding-top: 0; border-top: 0; }
+    .teacher-topic-group h4 { margin: 0 0 8px; color: var(--blue-dark); font-size: 13px; }
+    .teacher-assessment-list { display: grid; gap: 12px; }
+    .teacher-assessment-item { padding: 13px 0; border-top: 1px solid var(--line); }
+    .teacher-assessment-item:first-child { border-top: 0; }
+    .teacher-assessment-item strong, .teacher-assessment-item small { display: block; }
+    .teacher-assessment-item small { margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+    .teacher-material-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 20px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .teacher-material-form .field { margin: 0; }
+    #teacherHomeworkDueField[hidden] { display: none; }
+    .teacher-material-form .wide { grid-column: 1 / -1; }
+    .teacher-material-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .teacher-material-list { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .teacher-material-list h3 { margin-bottom: 12px; font-size: 16px; }
+    .teacher-material-item { padding: 11px 0; border-top: 1px solid var(--line); }
+    .teacher-material-item:first-child { border-top: 0; }
+    .teacher-material-item strong, .teacher-material-item small { display: block; }
+    .teacher-material-item small { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    @media (max-width: 760px) {
+      body.teacher-mode { padding-bottom: 90px; }
+      .teacher-layout { grid-template-columns: 1fr; }
+      .teacher-sidebar { display: none; }
+      .teacher-mobile-nav { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: grid; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding: 7px 7px max(7px, env(safe-area-inset-bottom)); border: 1px solid var(--line); border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; background: var(--surface); box-shadow: 0 12px 35px rgba(20, 33, 61, .17); }
+      .teacher-mobile-nav button { display: flex; min-width: 0; min-height: 50px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; border: 0; border-radius: 10px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 650; cursor: pointer; }
+      .teacher-mobile-nav button:hover { background: var(--paper); }
+      .teacher-mobile-nav button[aria-current="page"] { color: var(--teal); background: color-mix(in srgb, var(--teal) 8%, var(--surface)); }
+      .teacher-mobile-nav .teacher-nav-icon { width: auto; height: auto; background: transparent; font-size: 10px; }
+      .teacher-status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .teacher-overview-row { grid-template-columns: 1fr; }
+      .teacher-overview-class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .teacher-overview-announcements .student-feed-stream { grid-template-columns: 1fr; }
+      .teacher-stat { padding: 11px 14px; }
+      .teacher-content-grid, .teacher-account-grid { grid-template-columns: 1fr; }
+      .teacher-account-columns, .teacher-account-readonly-grid { grid-template-columns: 1fr; }
+      .teacher-account-section { padding: 16px; }
+
+      .teacher-class-grid, .teacher-material-lists { grid-template-columns: 1fr; }
+      .teacher-account-summary, .teacher-account-unavailable { grid-template-columns: 1fr; }
+      .teacher-material-form { grid-template-columns: 1fr; }
+      .teacher-material-form .wide { grid-column: auto; }
+    }
+    @media (max-width: 480px) {
+      .teacher-topbar { padding: 9px 11px; }
+      .teacher-account-facts, .teacher-account-form-grid { grid-template-columns: 1fr; }
+      .teacher-theme-preference { align-items: flex-start; flex-direction: column; }
+      .teacher-theme-preference select { width: 100%; }
+      .teacher-breadcrumb { font-size: 10px; }
+      .teacher-user strong { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .teacher-welcome::after { right: -105px; }
+      .teacher-overview-class-grid { grid-template-columns: 1fr; }
+      .teacher-panel { padding: 16px; }
+    }
+
     @media (max-width: 600px) {
       .dashboard-wrap { padding-top: 18px; }
       .dashboard-grid { grid-template-columns: 1fr; }
@@ -144,6 +356,176 @@
         <p class="muted" id="featureText">Lessons, assignments and progress belong in one clear place.</p>
       </article>
     </section>
+    <section class="teacher-workspace" id="teacherWorkspace" hidden aria-label="Teacher workspace">
+      <div class="teacher-layout">
+        <aside class="teacher-sidebar">
+          <div class="teacher-brand"><span class="teacher-brand-mark" aria-hidden="true">SS</span><span>Teacher workspace</span></div>
+          <p class="teacher-nav-label">Workspace</p>
+          <nav class="teacher-nav" aria-label="Teacher workspace navigation">
+            <button type="button" data-teacher-page="feed"><span class="teacher-nav-icon" aria-hidden="true">FD</span><span>Feed</span></button>
+            <button type="button" data-teacher-page="overview" aria-current="page"><span class="teacher-nav-icon" aria-hidden="true">OV</span><span>Overview</span></button>
+            <button type="button" data-teacher-page="classes"><span class="teacher-nav-icon" aria-hidden="true">CL</span><span>My classes</span></button>
+            <button type="button" data-teacher-page="resources"><span class="teacher-nav-icon" aria-hidden="true">RS</span><span>Resources</span></button>
+            <button type="button" data-teacher-page="account"><span class="teacher-nav-icon" aria-hidden="true">AC</span><span>Account</span></button>
+          </nav>
+          <div class="teacher-sidebar-foot"><strong>School workspace</strong>Class access is managed by your school administrator.</div>
+        </aside>
+        <nav class="teacher-mobile-nav" aria-label="Teacher workspace navigation">
+          <button type="button" data-teacher-page="feed"><span class="teacher-nav-icon" aria-hidden="true">FD</span><span>Feed</span></button>
+          <button type="button" data-teacher-page="overview" aria-current="page"><span class="teacher-nav-icon" aria-hidden="true">OV</span><span>Overview</span></button>
+          <button type="button" data-teacher-page="classes"><span class="teacher-nav-icon" aria-hidden="true">CL</span><span>My classes</span></button>
+          <button type="button" data-teacher-page="resources"><span class="teacher-nav-icon" aria-hidden="true">RS</span><span>Resources</span></button>
+          <button type="button" data-teacher-page="account"><span class="teacher-nav-icon" aria-hidden="true">AC</span><span>Account</span></button>
+        </nav>
+        <div class="teacher-main">
+          <header class="teacher-topbar"><div class="teacher-breadcrumb">Workspace / <strong id="teacherBreadcrumb">Overview</strong></div><div class="teacher-user"><span class="teacher-avatar" id="teacherInitials" aria-hidden="true">T</span><span><strong id="teacherTopName">Teacher</strong><small>Teacher account</small></span></div></header>
+          <section class="teacher-page" data-teacher-panel="feed" aria-labelledby="teacherFeedTitle" hidden>
+            <header class="teacher-panel-heading"><div><p class="section-kicker">School community</p><h2 id="teacherFeedTitle">School feed</h2><p>Updates and teaching notes for your school community.</p></div><span class="demo-label">Demo content</span></header>
+            <p class="feed-demo-note">Sample posts for preview. These are not live school announcements.</p>
+            <div class="student-feed-stream" aria-live="polite">
+              <article class="student-feed-card"><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">MG</span><div class="student-feed-identity"><strong>Maple Grove Demo Academy</strong><div class="student-feed-meta">School announcement · 2 hours ago · <span class="demo-label">Demo</span></div></div></div><p class="student-feed-body">Welcome to the new term. Please review the academic calendar and check with your school administrator for timetable updates.</p></article>
+              <article class="student-feed-card"><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">AB</span><div class="student-feed-identity"><strong>Ms. Amina Bello</strong><div class="student-feed-meta">Teaching update · Yesterday · <span class="demo-label">Demo</span></div></div></div><p class="student-feed-body">The mathematics team is preparing a fractions and percentages revision set for the next class cycle. Share any useful practice resources with your colleagues.</p></article>
+              <article class="student-feed-card"><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">SC</span><div class="student-feed-identity"><strong>Staff community</strong><div class="student-feed-meta">School update · Monday · <span class="demo-label">Demo</span></div></div></div><p class="student-feed-body">Keep your class materials organized and coordinate assessment dates with the school administrator before sharing them with students.</p></article>
+            </div>
+          </section>
+          <section class="teacher-page teacher-overview" data-teacher-panel="overview">
+            <section class="teacher-welcome" aria-labelledby="teacherWelcomeTitle">
+              <div class="teacher-welcome-copy">
+                <p class="eyebrow">Teacher workspace</p>
+                <h1 id="teacherWelcomeTitle">Welcome back.</h1>
+                <p class="lead">Your school day, teaching tasks, and classes in one place.</p>
+              </div>
+            </section>
+
+            <section class="teacher-status-strip teacher-overview-stats" aria-label="Teaching statistics">
+              <article class="teacher-stat"><span>My classes</span><strong id="teacherStatClasses">--</strong></article>
+              <article class="teacher-stat"><span>Subjects</span><strong id="teacherStatSubjects">--</strong></article>
+              <article class="teacher-stat"><span>Notes shared</span><strong id="teacherStatNotes">--</strong></article>
+              <article class="teacher-stat"><span>Homework posted</span><strong id="teacherStatHomework">--</strong></article>
+            </section>
+
+            <section class="teacher-overview-row" aria-label="Today's schedule and pending tasks">
+              <article class="teacher-panel">
+                <header class="teacher-panel-heading"><div><p class="section-kicker">Today</p><h2>Today&#8217;s schedule</h2><p id="teacherTodayDate"></p></div></header>
+                <div class="teacher-empty teacher-overview-empty"><span class="teacher-empty-mark" aria-hidden="true">TT</span><strong>No schedule is connected yet</strong><p>Your school administrator manages the timetable. It will appear here when a teacher timetable view is available.</p></div>
+              </article>
+              <article class="teacher-panel">
+                <header class="teacher-panel-heading"><div><p class="section-kicker">To do</p><h2>Pending tasks</h2><p>Work that needs your attention.</p></div></header>
+                <div class="teacher-empty teacher-overview-empty"><span class="teacher-empty-mark" aria-hidden="true">PT</span><strong>No tracked tasks yet</strong><p>Task tracking and student homework submissions are not connected yet.</p></div>
+              </article>
+            </section>
+
+            <section class="teacher-panel">
+              <header class="teacher-panel-heading">
+                <div><p class="section-kicker">Teaching</p><h2>My classes</h2><p>Your assigned classes and subjects.</p></div>
+                <button class="button secondary teacher-overview-link" type="button" data-teacher-page="classes">View all</button>
+              </header>
+              <p class="teacher-empty teacher-overview-class-status" id="teacherOverviewClassesStatus" role="status">Loading your classes&#8230;</p>
+              <div class="teacher-class-grid teacher-overview-class-grid" id="teacherOverviewClasses"></div>
+            </section>
+
+            <section class="teacher-panel teacher-overview-announcements">
+              <header class="teacher-panel-heading"><div><p class="section-kicker">School community</p><h2>Announcements</h2><p>Updates for your school community.</p></div><span class="demo-label">Demo content</span></header>
+              <p class="feed-demo-note">Sample announcements for preview. These are not live school posts.</p>
+              <div class="student-feed-stream" aria-label="Sample announcements">
+                <article class="student-feed-card"><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">MG</span><div class="student-feed-identity"><strong>Maple Grove Demo Academy</strong><div class="student-feed-meta">School announcement / Demo</div></div></div><p class="student-feed-body">Welcome to the new term. Please check with your school administrator for timetable updates.</p></article>
+                <article class="student-feed-card"><div class="student-feed-post-head"><span class="student-feed-avatar" aria-hidden="true">AB</span><div class="student-feed-identity"><strong>Mathematics team</strong><div class="student-feed-meta">Teaching update / Demo</div></div></div><p class="student-feed-body">Keep class materials organized and coordinate assessment dates with your school administrator.</p></article>
+              </div>
+            </section>
+          </section>
+          <section class="teacher-page" data-teacher-panel="classes" aria-labelledby="teacherClassesTitle" hidden>
+            <header class="teacher-panel-heading"><div><p class="section-kicker">Teaching</p><h2 id="teacherClassesTitle">My classes</h2><p>Classes and subjects assigned to your account.</p></div></header>
+            <p class="teacher-empty" id="teacherClassesStatus" role="status">Loading your classes…</p>
+            <div class="teacher-class-grid" id="teacherClassesList"></div>
+          </section>
+          <section class="teacher-page teacher-class-overview" data-teacher-panel="class-detail" aria-labelledby="teacherClassTitle" hidden>
+            <button class="button secondary teacher-class-back" id="teacherClassBack" type="button">Back to classes</button>
+            <header class="teacher-welcome teacher-class-overview-heading">
+              <div class="teacher-welcome-copy"><p class="eyebrow">My classes</p><h1 id="teacherClassTitle">Class Overview</h1><p class="lead">Manage notes, assignments, and assessments for this class.</p></div>
+            </header>
+            <section class="teacher-panel" aria-labelledby="teacherMaterialsTitle">
+              <header class="teacher-panel-heading"><div><p class="section-kicker">Learning materials</p><h2 id="teacherMaterialsTitle">Notes and assignments by topic</h2><p>Choose a topic so students can find the right material.</p></div></header>
+              <form class="teacher-material-form" id="teacherMaterialForm">
+                <label class="field"><span>Subject</span><select class="form-control" id="teacherMaterialSubject" name="subject_id" required></select></label>
+                <label class="field"><span>Type</span><select class="form-control" id="teacherMaterialKind" name="kind" required><option value="note">Note</option><option value="homework">Assignment</option></select></label>
+                <label class="field"><span>Topic</span><input class="form-control" name="topic" maxlength="160" placeholder="For example, Fractions" required></label>
+                <label class="field wide"><span>Title</span><input class="form-control" name="title" maxlength="160" required></label>
+                <label class="field" id="teacherHomeworkDueField" hidden><span>Due date</span><input class="form-control" type="datetime-local" name="due_at"></label>
+                <label class="field"><span>PDF file</span><input class="form-control" type="file" name="file" accept="application/pdf,.pdf" required></label>
+                <label class="field wide"><span>Instructions (optional)</span><textarea class="form-control" name="content" maxlength="10000" rows="3"></textarea></label>
+                <div class="dashboard-actions wide"><button class="button" id="teacherMaterialSubmit" type="submit">Publish material</button></div>
+              </form>
+              <div class="teacher-material-lists">
+                <section class="teacher-material-list"><h3>Notes</h3><div id="teacherNotesList" class="teacher-material-items"></div></section>
+                <section class="teacher-material-list"><h3>Assignments</h3><div id="teacherHomeworkList" class="teacher-material-items"></div></section>
+              </div>
+              <p class="teacher-empty" id="teacherMaterialsStatus" role="status" hidden></p>
+            </section>
+            <section class="teacher-panel" aria-labelledby="teacherAssessmentsTitle">
+              <header class="teacher-panel-heading"><div><p class="section-kicker">Assessment</p><h2 id="teacherAssessmentsTitle">Tests and assessments</h2><p>Create a test for one of your assigned subjects.</p></div></header>
+              <form class="teacher-material-form" id="teacherAssessmentForm">
+                <label class="field"><span>Subject</span><select class="form-control" id="teacherAssessmentSubject" name="subject_id" required></select></label>
+                <label class="field"><span>Topic</span><input class="form-control" name="topic" maxlength="160" placeholder="For example, Fractions" required></label>
+                <label class="field wide"><span>Assessment title</span><input class="form-control" name="title" maxlength="150" required></label>
+                <label class="field"><span>Maximum score</span><input class="form-control" name="max_score" type="number" min="0.01" step="0.01" value="100" required></label>
+                <div class="dashboard-actions wide"><button class="button" id="teacherAssessmentSubmit" type="submit">Create assessment</button></div>
+              </form>
+              <p class="teacher-empty" id="teacherAssessmentsStatus" role="status" hidden></p>
+              <div class="teacher-assessment-list" id="teacherAssessmentsList"></div>
+            </section>
+          </section>
+          <section class="teacher-page" data-teacher-panel="resources" aria-labelledby="teacherResourcesTitle" hidden>
+            <header class="teacher-panel-heading"><div><p class="section-kicker">Teaching</p><h2 id="teacherResourcesTitle">Resources</h2><p>Tools and materials for your assigned classes.</p></div></header>
+            <div class="teacher-content-grid"><article class="teacher-panel"><div class="teacher-task"><span class="teacher-task-icon" aria-hidden="true">MT</span><span><strong>Class materials</strong><small>Available for classes linked to your teacher account.</small></span></div></article><article class="teacher-panel"><div class="teacher-task"><span class="teacher-task-icon" aria-hidden="true">TT</span><span><strong>Timetable</strong><small>Your school administrator manages the school timetable.</small></span></div></article></div>
+          </section>
+          <section class="teacher-page teacher-account-page" data-teacher-panel="account" aria-labelledby="teacherAccountTitle" hidden>
+            <header class="teacher-account-heading"><div><p class="section-kicker">Your details</p><h1 id="teacherAccountTitle">My account</h1><p>Manage your profile, security, and preferences.</p></div></header>
+            <nav class="teacher-account-nav" aria-label="Account sections"><a href="#teacherAccountProfile">Profile</a><a href="#teacherAccountSecurity">Security</a><a href="#teacherAccountPreferences">Notifications &amp; preferences</a><a href="#teacherAccountInformation">Account information</a></nav>
+            <p class="teacher-account-feedback" id="teacherAccountLoadStatus" role="status">Loading your account...</p>
+            <section class="teacher-account-section teacher-panel" id="teacherAccountProfile" aria-labelledby="teacherProfileSectionTitle">
+              <header class="teacher-panel-heading"><div><p class="section-kicker">Profile</p><h2 id="teacherProfileSectionTitle">Profile overview</h2><p>Your personal details and school-assigned role.</p></div><span class="teacher-account-status" id="teacherAccountStatus">Loading</span></header>
+              <div class="teacher-account-summary"><div class="teacher-account-identity"><div class="teacher-account-photo"><span id="teacherAccountInitials" aria-hidden="true">T</span><img id="teacherAccountPhoto" alt="Your profile picture" hidden></div><div><h3 id="teacherAccountName">Teacher</h3><p id="teacherAccountEmail">Loading email...</p><span class="teacher-account-verified" id="teacherEmailVerification"></span></div></div>
+                <dl class="teacher-account-facts"><div><dt>Staff ID</dt><dd id="teacherStaffId">Not assigned by your school</dd></div><div><dt>Designation</dt><dd id="teacherDesignation">Loading</dd></div><div><dt>Department</dt><dd id="teacherDepartment">Not assigned by your school</dd></div><div><dt>Account role</dt><dd id="teacherRoleSummary">Teacher</dd></div><div><dt>School</dt><dd id="teacherSchoolName">Loading</dd></div></dl>
+              </div>
+              <form id="teacherProfileForm" class="teacher-account-form"><fieldset id="teacherProfileFields" disabled><div class="teacher-account-form-grid">
+                <label class="field"><span>First name</span><input class="form-control" id="teacherFirstName" name="first_name" maxlength="100" autocomplete="given-name" required></label>
+                <label class="field"><span>Last name</span><input class="form-control" id="teacherLastName" name="last_name" maxlength="100" autocomplete="family-name" required></label>
+                <label class="field"><span>Phone number</span><input class="form-control" id="teacherPhone" name="phone" type="tel" maxlength="20" autocomplete="tel"></label>
+                <label class="field"><span>Profile picture</span><input class="form-control" id="teacherPictureInput" name="profile_picture" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              </div></fieldset><div class="teacher-account-field-note"><strong>Email address</strong><span id="teacherEmailReadOnly">Loading...</span><p>Email changes are unavailable because verified email updates are not configured.</p></div>
+                <div class="teacher-account-actions"><button class="button secondary" id="teacherEditProfile" type="button" disabled>Edit profile</button><button class="button" id="teacherSaveProfile" type="submit" hidden>Save changes</button><button class="button secondary" id="teacherCancelProfile" type="button" hidden>Cancel</button></div><p class="teacher-account-feedback" id="teacherProfileFeedback" role="status" hidden></p>
+              </form>
+              <div class="teacher-assignment-summary"><p class="section-kicker">Teaching assignments</p><div class="teacher-profile-details"><div class="teacher-profile-detail"><span>Designation</span><strong id="teacherAccountRole">Loading</strong></div><div class="teacher-profile-detail"><span>Form class</span><strong id="teacherAccountClass">--</strong></div><div class="teacher-profile-detail"><span>Subject(s)</span><strong id="teacherAccountSubjects">Loading</strong></div></div></div>
+            </section>
+            <section class="teacher-account-section teacher-panel" id="teacherAccountSecurity" aria-labelledby="teacherSecurityTitle">
+              <header class="teacher-panel-heading"><div><p class="section-kicker">Security</p><h2 id="teacherSecurityTitle">Password and sign-in</h2><p>Keep your account protected.</p></div></header>
+              <form id="teacherPasswordForm" class="teacher-account-form"><div class="teacher-account-form-grid">
+                <label class="field"><span>Current password</span><input class="form-control" name="current_password" type="password" autocomplete="current-password" required></label><label class="field"><span>New password</span><input class="form-control" name="new_password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><label class="field"><span>Confirm new password</span><input class="form-control" name="confirm_password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+              </div><p class="teacher-account-hint">Use at least 8 characters. Your current password is verified before the change is saved.</p><div class="teacher-account-actions"><button class="button" id="teacherChangePassword" type="submit">Change password</button></div><p class="teacher-account-feedback" id="teacherPasswordFeedback" role="status" hidden></p></form>
+              <div class="teacher-account-unavailable"><div><strong>Two-factor authentication</strong><p>Not available in this version of S-SPACE.</p></div><div><strong>Active sessions and devices</strong><p>Session management is not supported. Use Sign out in the page header to end this session.</p></div></div>
+            </section>
+            <section class="teacher-account-section teacher-panel" id="teacherAccountPreferences" aria-labelledby="teacherPreferencesTitle">
+              <header class="teacher-panel-heading"><div><p class="section-kicker">Preferences</p><h2 id="teacherPreferencesTitle">Notifications and appearance</h2><p>Your notification filters are saved to your account.</p></div></header>
+              <form id="teacherPreferencesForm" class="teacher-preferences-form"><fieldset><legend>In-app notifications</legend>
+                <label class="teacher-preference-row"><span><strong>In-app notifications</strong><small>Show notifications in your account.</small></span><input type="checkbox" id="prefInApp" name="in_app_notifications"></label><div class="teacher-preference-options">
+                <label class="teacher-preference-row"><span><strong>Assignments</strong><small>Assignment-related updates.</small></span><input type="checkbox" id="prefAssignments" name="assignment_notifications"></label>
+                <label class="teacher-preference-row"><span><strong>Announcements</strong><small>School announcements.</small></span><input type="checkbox" id="prefAnnouncements" name="announcement_notifications"></label>
+                <label class="teacher-preference-row"><span><strong>Timetable changes</strong><small>Updates to your school timetable.</small></span><input type="checkbox" id="prefTimetable" name="timetable_change_notifications"></label>
+                <label class="teacher-preference-row"><span><strong>General school updates</strong><small>Other school account updates.</small></span><input type="checkbox" id="prefSchoolUpdates" name="school_update_notifications"></label></div>
+                <label class="teacher-preference-row teacher-preference-disabled"><span><strong>Email notifications</strong><small>Email delivery is not configured, so this preference is unavailable.</small></span><input type="checkbox" disabled aria-label="Email notifications unavailable"></label>
+              </fieldset><div class="teacher-account-actions"><button class="button" id="teacherSavePreferences" type="submit">Save notification preferences</button></div><p class="teacher-account-feedback" id="teacherPreferencesFeedback" role="status" hidden></p></form>
+              <div class="teacher-theme-preference"><label for="teacherThemePreference"><strong>Theme</strong><span>Choose a theme for this browser.</span></label><select class="form-control" id="teacherThemePreference"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+            </section>
+            <section class="teacher-account-section teacher-panel" id="teacherAccountInformation" aria-labelledby="teacherInformationTitle">
+              <header class="teacher-panel-heading"><div><p class="section-kicker">Account information</p><h2 id="teacherInformationTitle">Account details</h2><p>Read-only information from your school account.</p></div></header>
+              <dl class="teacher-account-facts teacher-account-meta"><div><dt>Account created</dt><dd id="teacherCreatedAt">Loading</dd></div><div><dt>School affiliation</dt><dd id="teacherAccountSchool">Loading</dd></div><div><dt>Account status</dt><dd id="teacherInformationStatus">Loading</dd></div><div><dt>User role</dt><dd>Teacher</dd></div><div><dt>School designation</dt><dd id="teacherInformationDesignation">Loading</dd></div><div><dt>School membership since</dt><dd id="teacherJoinedAt">Not available</dd></div><div><dt>Email verification</dt><dd id="teacherInformationEmailVerified">Loading</dd></div><div><dt>Last sign-in</dt><dd id="teacherLastLogin">Not available</dd></div></dl>
+            </section>
+          </section>
+
+        </div>
+      </div>
+    </section>
+
     <section class="student-workspace" id="studentWorkspace" hidden aria-label="Student workspace">
       <section class="student-panel" data-student-panel="overview" aria-labelledby="studentOverviewTitle">
         <div class="student-overview-hero"><p class="eyebrow">Student dashboard</p><h1 id="studentOverviewTitle">Welcome</h1><p class="lead">Your school community, learning, and progress in one place.</p></div>
@@ -239,13 +621,548 @@
       const featureText = document.getElementById("featureText");
 
       if (role === "teacher") {
-        roleLabel.textContent = "For teachers";
-        welcomeText.textContent = "Your teaching space is ready. Sign in here whenever you need to pick up your school day.";
-        nextTitle.textContent = "Start with your classes";
-        nextText.textContent = "Your school administrator can invite you to the right school and classes.";
-        featureTitle.textContent = "Share and support";
-        featureText.textContent = "Use lessons and assignments to help your students keep moving forward.";
+        document.body.classList.add("teacher-mode");
+        document.querySelector(".dashboard-hero").hidden = true;
+        document.getElementById("gettingStartedGrid").hidden = true;
+        document.querySelector(".dashboard-tools").hidden = true;
+        document.getElementById("teacherWorkspace").hidden = false;
+        const fullName = [currentUser.first_name, currentUser.last_name].filter(Boolean).join(" ") || currentUser.name || name;
+        const initials = fullName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "T";
+        document.getElementById("teacherWelcomeTitle").textContent = "Welcome back, " + name + ".";
+        document.getElementById("teacherTopName").textContent = fullName;
+        document.getElementById("teacherInitials").textContent = initials;
+        let activeTeacherClassId = null;
+        document.getElementById("teacherClassBack").addEventListener("click", () => showTeacherPanel("classes", "My classes"));
+        document.getElementById("teacherMaterialKind").addEventListener("change", () => {
+          document.getElementById("teacherHomeworkDueField").hidden = document.getElementById("teacherMaterialKind").value !== "homework";
+        });
+        document.getElementById("teacherMaterialForm").addEventListener("submit", publishTeacherMaterial);
+        document.getElementById("teacherAssessmentForm").addEventListener("submit", createTeacherAssessment);
+        document.getElementById("teacherProfileForm").addEventListener("submit", saveTeacherAccountProfile);
+        document.getElementById("teacherEditProfile").addEventListener("click", () => setTeacherProfileEditing(true));
+        document.getElementById("teacherCancelProfile").addEventListener("click", () => { discardTeacherPicturePreview(); document.getElementById("teacherPictureInput").value = ""; setTeacherProfileEditing(false); renderTeacherAccount(teacherAccountData); setTeacherAccountFeedback("teacherProfileFeedback", ""); });
+        document.getElementById("teacherPictureInput").addEventListener("change", previewTeacherAccountPicture);
+        document.getElementById("teacherPasswordForm").addEventListener("submit", changeTeacherAccountPassword);
+        document.getElementById("teacherPreferencesForm").addEventListener("submit", saveTeacherAccountPreferences);
+        document.getElementById("prefInApp").addEventListener("change", syncTeacherPreferenceControls);
+        document.getElementById("teacherThemePreference").addEventListener("change", saveTeacherAccountTheme);
+        loadTeacherAssignments();
+        loadTeacherOverview();
+        document.getElementById("teacherTodayDate").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+        document.querySelectorAll("[data-teacher-page]").forEach((button) => button.addEventListener("click", () => {
+          const page = button.dataset.teacherPage;
+          document.querySelectorAll("[data-teacher-page]").forEach((item) => {
+            if (item.dataset.teacherPage === page) item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
+          });
+          showTeacherPanel(page, button.textContent.trim());
+          if (page === "classes") loadTeacherClasses();
+          if (page === "account") loadTeacherAccount();
+        }));
+
+        function showTeacherPanel(page, label) {
+          document.querySelectorAll("[data-teacher-panel]").forEach((panel) => panel.hidden = panel.dataset.teacherPanel !== page);
+          document.getElementById("teacherBreadcrumb").textContent = label;
+        }
+
+        async function teacherRequest(path, options = {}) {
+          const token = localStorage.getItem("token");
+          const response = await fetch(API_URL + path, {
+            credentials: "include",
+            ...options,
+            headers: { ...(options.headers || {}), ...(token ? { Authorization: "Bearer " + token } : {}) },
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.detail || "The request could not be completed.");
+          return data;
+        }
+
+        async function loadTeacherOverview() {
+          const status = document.getElementById("teacherOverviewClassesStatus");
+          const list = document.getElementById("teacherOverviewClasses");
+          try {
+            const classes = await teacherRequest("/teachers/me/classes");
+            const subjects = classes.reduce((count, schoolClass) => count + (schoolClass.subjects || []).length, 0);
+            document.getElementById("teacherStatClasses").textContent = String(classes.length);
+            document.getElementById("teacherStatSubjects").textContent = String(subjects);
+            if (!classes.length) {
+              document.getElementById("teacherStatNotes").textContent = "0";
+              document.getElementById("teacherStatHomework").textContent = "0";
+              status.textContent = "No classes are assigned yet. Ask your school administrator to link your classes and subjects.";
+              return;
+            }
+            status.hidden = true;
+            list.replaceChildren();
+            const materialResults = await Promise.all(classes.map((schoolClass) =>
+              teacherRequest("/teachers/me/classes/" + encodeURIComponent(schoolClass.id) + "/materials").catch(() => null)
+            ));
+            const materialsAvailable = materialResults.every(Boolean);
+            const notes = materialResults.reduce((count, result) => count + (result ? (result.materials || []).filter((item) => item.kind === "note").length : 0), 0);
+            const homework = materialResults.reduce((count, result) => count + (result ? (result.materials || []).filter((item) => item.kind === "homework").length : 0), 0);
+            document.getElementById("teacherStatNotes").textContent = materialsAvailable ? String(notes) : "--";
+            document.getElementById("teacherStatHomework").textContent = materialsAvailable ? String(homework) : "--";
+            classes.slice(0, 3).forEach((schoolClass) => {
+              const card = document.createElement("button");
+              card.type = "button";
+              card.className = "teacher-class-card";
+              const name = document.createElement("strong");
+              name.textContent = schoolClass.name;
+              const details = document.createElement("small");
+              details.textContent = (schoolClass.subjects || []).map((subject) => subject.name).join(" / ") || "Class workspace";
+              card.append(name, details);
+              card.addEventListener("click", () => openTeacherClass(schoolClass));
+              list.appendChild(card);
+            });
+          } catch (error) {
+            document.getElementById("teacherStatClasses").textContent = "--";
+            document.getElementById("teacherStatSubjects").textContent = "--";
+            document.getElementById("teacherStatNotes").textContent = "--";
+            document.getElementById("teacherStatHomework").textContent = "--";
+            status.textContent = error.message || "Your classes could not be loaded.";
+          }
+        }
+
+        async function loadTeacherClasses() {
+          const status = document.getElementById("teacherClassesStatus");
+          const list = document.getElementById("teacherClassesList");
+          status.hidden = false;
+          status.textContent = "Loading your classes…";
+          list.replaceChildren();
+          try {
+            const classes = await teacherRequest("/teachers/me/classes");
+            if (!classes.length) {
+              status.textContent = "No classes are linked to your timetable yet. Ask your school administrator to assign your classes and subjects.";
+              return;
+            }
+            status.hidden = true;
+            classes.forEach((schoolClass) => {
+              const card = document.createElement("button");
+              card.type = "button";
+              card.className = "teacher-class-card";
+              const name = document.createElement("strong");
+              name.textContent = schoolClass.name;
+              const subjects = document.createElement("small");
+              subjects.textContent = (schoolClass.subjects || []).map((subject) => subject.name).join(" · ") || "Class workspace";
+              card.append(name, subjects);
+              card.addEventListener("click", () => openTeacherClass(schoolClass));
+              list.appendChild(card);
+            });
+          } catch (error) {
+            status.textContent = error.message || "Your classes could not be loaded.";
+          }
+        }
+
+        async function openTeacherClass(schoolClass) {
+          activeTeacherClassId = schoolClass.id;
+          document.getElementById("teacherClassTitle").textContent = schoolClass.name + " Overview";
+          document.getElementById("teacherBreadcrumb").textContent = schoolClass.name;
+          showTeacherPanel("class-detail", schoolClass.name);
+          const materialSubject = document.getElementById("teacherMaterialSubject");
+          const assessmentSubject = document.getElementById("teacherAssessmentSubject");
+          [materialSubject, assessmentSubject].forEach((select) => {
+            select.replaceChildren();
+            (schoolClass.subjects || []).forEach((subject) => select.add(new Option(subject.name, subject.id)));
+          });
+          const materialStatus = document.getElementById("teacherMaterialsStatus");
+          const assessmentStatus = document.getElementById("teacherAssessmentsStatus");
+          materialStatus.hidden = true;
+          assessmentStatus.hidden = true;
+          try {
+            const [materials, assessments] = await Promise.all([
+              teacherRequest("/teachers/me/classes/" + encodeURIComponent(schoolClass.id) + "/materials"),
+              teacherRequest("/teachers/me/classes/" + encodeURIComponent(schoolClass.id) + "/assessments"),
+            ]);
+            renderTeacherMaterials(materials.materials || []);
+            renderTeacherAssessments(assessments || []);
+          } catch (error) {
+            materialStatus.textContent = error.message || "Class materials could not be loaded.";
+            materialStatus.hidden = false;
+            assessmentStatus.textContent = error.message || "Assessments could not be loaded.";
+            assessmentStatus.hidden = false;
+          }
+        }
+
+        function renderTeacherMaterials(materials) {
+          const lists = { note: document.getElementById("teacherNotesList"), homework: document.getElementById("teacherHomeworkList") };
+          Object.entries(lists).forEach(([kind, list]) => {
+            list.replaceChildren();
+            const matches = materials.filter((material) => material.kind === kind);
+            if (!matches.length) {
+              const empty = document.createElement("p");
+              empty.className = "muted";
+              empty.textContent = kind === "note" ? "No notes uploaded for this class yet." : "No assignments posted for this class yet.";
+              list.appendChild(empty);
+              return;
+            }
+            const groups = new Map();
+            matches.forEach((material) => {
+              const topic = material.topic || "General";
+              if (!groups.has(topic)) groups.set(topic, []);
+              groups.get(topic).push(material);
+            });
+            groups.forEach((topicMaterials, topic) => {
+              const group = document.createElement("section");
+              group.className = "teacher-topic-group";
+              const heading = document.createElement("h4");
+              heading.textContent = topic;
+              group.appendChild(heading);
+              topicMaterials.forEach((material) => {
+                const item = document.createElement("article");
+                item.className = "teacher-material-item";
+                const title = document.createElement("strong");
+                title.textContent = material.title;
+                const detail = document.createElement("small");
+                detail.textContent = [material.subject_name, material.file_name, material.due_at ? "Due " + new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(material.due_at)) : ""].filter(Boolean).join(" / ");
+                item.append(title, detail);
+                group.appendChild(item);
+              });
+              list.appendChild(group);
+            });
+          });
+        }
+
+        function renderTeacherAssessments(assessments) {
+          const list = document.getElementById("teacherAssessmentsList");
+          const status = document.getElementById("teacherAssessmentsStatus");
+          list.replaceChildren();
+          if (!assessments.length) {
+            status.textContent = "No tests or assessments have been created for this class yet.";
+            status.hidden = false;
+            return;
+          }
+          status.hidden = true;
+          const groups = new Map();
+          assessments.forEach((assessment) => {
+            const topic = assessment.topic || "General";
+            if (!groups.has(topic)) groups.set(topic, []);
+            groups.get(topic).push(assessment);
+          });
+          groups.forEach((topicAssessments, topic) => {
+            const group = document.createElement("section");
+            group.className = "teacher-topic-group";
+            const heading = document.createElement("h3");
+            heading.textContent = topic;
+            group.appendChild(heading);
+            topicAssessments.forEach((assessment) => {
+              const item = document.createElement("article");
+              item.className = "teacher-assessment-item";
+              const title = document.createElement("strong");
+              title.textContent = assessment.title;
+              const details = document.createElement("small");
+              details.textContent = [assessment.subject_name, "Maximum score: " + assessment.max_score].join(" / ");
+              item.append(title, details);
+              group.appendChild(item);
+            });
+            list.appendChild(group);
+          });
+        }
+
+        async function createTeacherAssessment(event) {
+          event.preventDefault();
+          const form = event.currentTarget;
+          if (!form.reportValidity() || !activeTeacherClassId) return;
+          const button = document.getElementById("teacherAssessmentSubmit");
+          const status = document.getElementById("teacherAssessmentsStatus");
+          button.disabled = true;
+          button.textContent = "Creating assessment...";
+          try {
+            const data = new FormData(form);
+            const payload = {
+              subject_id: data.get("subject_id"),
+              topic: data.get("topic"),
+              title: data.get("title"),
+              max_score: Number(data.get("max_score")),
+            };
+            const created = await teacherRequest("/teachers/me/classes/" + encodeURIComponent(activeTeacherClassId) + "/assessments", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            form.reset();
+            const assessments = await teacherRequest("/teachers/me/classes/" + encodeURIComponent(activeTeacherClassId) + "/assessments");
+            renderTeacherAssessments(assessments || []);
+            status.textContent = created.title + " was created.";
+            status.hidden = false;
+          } catch (error) {
+            status.textContent = error.message || "The assessment could not be created.";
+            status.hidden = false;
+          } finally {
+            button.disabled = false;
+            button.textContent = "Create assessment";
+          }
+        }
+
+        async function publishTeacherMaterial(event) {
+          event.preventDefault();
+          const form = event.currentTarget;
+          if (!form.reportValidity()) return;
+          if (!activeTeacherClassId) return;
+          const button = document.getElementById("teacherMaterialSubmit");
+          button.disabled = true;
+          button.textContent = "Uploading…";
+          try {
+            const data = new FormData(form);
+            const due = data.get("due_at");
+            data.set("due_at", due ? new Date(due).toISOString() : "");
+            const result = await teacherRequest("/teachers/me/classes/" + encodeURIComponent(activeTeacherClassId) + "/materials", { method: "POST", body: data });
+            form.reset();
+            document.getElementById("teacherHomeworkDueField").hidden = true;
+            const materials = await teacherRequest("/teachers/me/classes/" + encodeURIComponent(activeTeacherClassId) + "/materials");
+            renderTeacherMaterials(materials.materials || []);
+            loadTeacherOverview();
+            const status = document.getElementById("teacherMaterialsStatus");
+            status.textContent = result.title + " uploaded.";
+            status.hidden = false;
+          } catch (error) {
+            const status = document.getElementById("teacherMaterialsStatus");
+            status.textContent = error.message || "The PDF could not be uploaded.";
+            status.hidden = false;
+          } finally {
+            button.disabled = false;
+            button.textContent = "Publish material";
+          }
+        }
+
+
+        let teacherAccountData = null;
+        let teacherAccountPictureUrl = null;
+        let teacherPicturePreviewUrl = null;
+
+        function setTeacherAccountFeedback(id, message, state = "") {
+          const node = document.getElementById(id);
+          node.textContent = message;
+          node.hidden = !message;
+          node.classList.toggle("error", state === "error");
+          node.classList.toggle("success", state === "success");
+        }
+
+        function formatTeacherAccountDate(value) {
+          if (!value) return "Not available";
+          const date = new Date(value);
+          return Number.isNaN(date.getTime()) ? "Not available" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+        }
+
+        function setTeacherAccountText(id, value, fallback = "Not available") {
+          document.getElementById(id).textContent = value == null || value === "" ? fallback : String(value);
+        }
+
+        function renderTeacherAccount(data) {
+          if (!data) return;
+          teacherAccountData = data;
+          document.getElementById("teacherEditProfile").disabled = false;
+          const fullName = data.full_name || [data.first_name, data.last_name].filter(Boolean).join(" ") || data.email || "Teacher";
+          const designation = data.designation || "Not assigned";
+          const schoolName = data.school && data.school.name || "Not linked";
+          document.getElementById("teacherFirstName").value = data.first_name || "";
+          document.getElementById("teacherLastName").value = data.last_name || "";
+          document.getElementById("teacherPhone").value = data.phone || "";
+          setTeacherAccountText("teacherAccountName", fullName, "Teacher");
+          setTeacherAccountText("teacherAccountEmail", data.email, "No email on file");
+          setTeacherAccountText("teacherEmailReadOnly", data.email, "No email on file");
+          document.getElementById("teacherEmailVerification").textContent = data.email_verified ? "Verified email" : "Email not verified";
+          setTeacherAccountText("teacherStaffId", data.staff_id, "Not assigned by your school");
+          setTeacherAccountText("teacherDesignation", designation);
+          setTeacherAccountText("teacherDepartment", data.department, "Not assigned by your school");
+          setTeacherAccountText("teacherRoleSummary", data.role, "Teacher");
+          setTeacherAccountText("teacherSchoolName", schoolName);
+          setTeacherAccountText("teacherAccountStatus", data.account_status, "Unknown");
+          setTeacherAccountText("teacherInformationStatus", data.account_status, "Unknown");
+          setTeacherAccountText("teacherAccountSchool", schoolName);
+          setTeacherAccountText("teacherInformationDesignation", designation);
+          setTeacherAccountText("teacherCreatedAt", formatTeacherAccountDate(data.created_at));
+          setTeacherAccountText("teacherJoinedAt", formatTeacherAccountDate(data.joined_at));
+          setTeacherAccountText("teacherLastLogin", formatTeacherAccountDate(data.last_login));
+          setTeacherAccountText("teacherInformationEmailVerified", data.email_verified ? "Verified" : "Not verified");
+          setTeacherAccountText("teacherAccountRole", designation);
+          setTeacherAccountText("teacherAccountClass", data.form_class, "No form class assigned");
+          setTeacherAccountText("teacherAccountSubjects", Array.isArray(data.subjects) && data.subjects.length ? data.subjects.join(", ") : "No subjects assigned");
+          const initials = fullName.split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "T";
+          document.getElementById("teacherAccountInitials").textContent = initials;
+          document.getElementById("teacherTopName").textContent = fullName;
+          document.getElementById("teacherInitials").textContent = initials;
+          const cachedUser = { ...currentUser, first_name: data.first_name, last_name: data.last_name, name: fullName, email: data.email || currentUser.email };
+          localStorage.setItem("user", JSON.stringify(cachedUser));
+          currentUser = cachedUser;
+          loadTeacherAccountPicture();
+        }
+
+        async function loadTeacherAccount() {
+          const status = document.getElementById("teacherAccountLoadStatus");
+          status.textContent = "Loading your account...";
+          status.dataset.state = "";
+          try {
+            const data = await teacherRequest("/teachers/me/account");
+            renderTeacherAccount(data);
+            await loadTeacherAccountPreferences();
+            status.textContent = "";
+            if (!teacherAccountData) setTeacherProfileEditing(false);
+          } catch (error) {
+            status.textContent = error.message || "Account details could not be loaded.";
+            status.dataset.state = "error";
+          }
+        }
+
+        async function loadTeacherAccountPicture() {
+          const image = document.getElementById("teacherAccountPhoto");
+          const fallback = document.getElementById("teacherAccountInitials");
+          if (teacherAccountPictureUrl) URL.revokeObjectURL(teacherAccountPictureUrl);
+          teacherAccountPictureUrl = null;
+          image.hidden = true;
+          fallback.hidden = false;
+          if (!teacherAccountData || !teacherAccountData.profile_picture_url) return;
+          try {
+            const token = localStorage.getItem("token");
+            const response = await fetch(API_URL + teacherAccountData.profile_picture_url, { credentials: "include", headers: token ? { Authorization: "Bearer " + token } : {} });
+            if (!response.ok) return;
+            teacherAccountPictureUrl = URL.createObjectURL(await response.blob());
+            image.src = teacherAccountPictureUrl;
+            image.hidden = false;
+            fallback.hidden = true;
+          } catch (error) {
+            // Keep the initials avatar visible when the picture cannot be loaded.
+          }
+        }
+
+        function setTeacherProfileEditing(editing) {
+          document.getElementById("teacherProfileFields").disabled = !editing;
+          document.getElementById("teacherEditProfile").hidden = editing;
+          document.getElementById("teacherSaveProfile").hidden = !editing;
+          document.getElementById("teacherCancelProfile").hidden = !editing;
+        }
+
+        function discardTeacherPicturePreview() {
+          if (teacherPicturePreviewUrl) URL.revokeObjectURL(teacherPicturePreviewUrl);
+          teacherPicturePreviewUrl = null;
+        }
+        function previewTeacherAccountPicture(event) {
+          const file = event.currentTarget.files && event.currentTarget.files[0];
+          discardTeacherPicturePreview();
+          if (!file) { loadTeacherAccountPicture(); return; }
+          if (!(["image/png", "image/jpeg", "image/webp"].includes(file.type)) || file.size > 5 * 1024 * 1024) {
+            event.currentTarget.value = "";
+            setTeacherAccountFeedback("teacherProfileFeedback", "Choose a PNG, JPEG, or WebP image under 5 MB.", "error");
+            loadTeacherAccountPicture();
+            return;
+          }
+          teacherPicturePreviewUrl = URL.createObjectURL(file);
+          const image = document.getElementById("teacherAccountPhoto");
+          image.src = teacherPicturePreviewUrl;
+          image.hidden = false;
+          document.getElementById("teacherAccountInitials").hidden = true;
+          setTeacherAccountFeedback("teacherProfileFeedback", "Picture preview ready. Save changes to upload it.");
+        }
+
+        async function saveTeacherAccountProfile(event) {
+          event.preventDefault();
+          const form = event.currentTarget;
+          if (!form.reportValidity()) return;
+          const button = document.getElementById("teacherSaveProfile");
+          button.disabled = true;
+          let profileSaved = false;
+          setTeacherAccountFeedback("teacherProfileFeedback", "Saving your profile...");
+          try {
+            const updated = await teacherRequest("/teachers/me/account", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ first_name: document.getElementById("teacherFirstName").value.trim(), last_name: document.getElementById("teacherLastName").value.trim(), phone: document.getElementById("teacherPhone").value.trim() || null }) });
+            teacherAccountData = { ...teacherAccountData, ...updated };
+            profileSaved = true;
+            const picture = document.getElementById("teacherPictureInput").files[0];
+            if (picture) {
+              const payload = new FormData();
+              payload.append("file", picture);
+              const result = await teacherRequest("/teachers/me/account/profile-picture", { method: "POST", body: payload });
+              teacherAccountData.profile_picture_url = result.profile_picture_url;
+            }
+            renderTeacherAccount(teacherAccountData);
+            document.getElementById("teacherPictureInput").value = "";
+            discardTeacherPicturePreview();
+            setTeacherProfileEditing(false);
+            setTeacherAccountFeedback("teacherProfileFeedback", "Profile changes saved.", "success");
+          } catch (error) {
+            if (profileSaved) {
+              renderTeacherAccount(teacherAccountData);
+              setTeacherAccountFeedback("teacherProfileFeedback", "Your profile details were saved, but the picture was not uploaded: " + (error.message || "upload failed."), "error");
+            } else {
+              setTeacherAccountFeedback("teacherProfileFeedback", error.message || "Profile changes could not be saved.", "error");
+            }
+          } finally { button.disabled = false; }
+        }
+
+        async function changeTeacherAccountPassword(event) {
+          event.preventDefault();
+          const form = event.currentTarget;
+          if (!form.reportValidity()) return;
+          const fields = form.elements;
+          if (fields.new_password.value !== fields.confirm_password.value) {
+            fields.confirm_password.setCustomValidity("The passwords do not match.");
+            fields.confirm_password.reportValidity();
+            fields.confirm_password.setCustomValidity("");
+            return;
+          }
+          const button = document.getElementById("teacherChangePassword");
+          button.disabled = true;
+          setTeacherAccountFeedback("teacherPasswordFeedback", "Updating password...");
+          try {
+            await teacherRequest("/teachers/me/account/password", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current_password: fields.current_password.value, new_password: fields.new_password.value, confirm_password: fields.confirm_password.value }) });
+            form.reset();
+            setTeacherAccountFeedback("teacherPasswordFeedback", "Password changed successfully.", "success");
+          } catch (error) { setTeacherAccountFeedback("teacherPasswordFeedback", error.message || "Password could not be changed.", "error"); }
+          finally { button.disabled = false; }
+        }
+
+        function syncTeacherPreferenceControls() {
+          const enabled = document.getElementById("prefInApp").checked;
+          document.querySelectorAll(".teacher-preference-options input").forEach((input) => { input.disabled = !enabled; });
+        }
+
+        async function loadTeacherAccountPreferences() {
+          try {
+            const preferences = await teacherRequest("/teachers/me/account/preferences");
+            document.getElementById("prefInApp").checked = preferences.in_app_notifications !== false;
+            document.getElementById("prefAssignments").checked = preferences.assignment_notifications !== false;
+            document.getElementById("prefAnnouncements").checked = preferences.announcement_notifications !== false;
+            document.getElementById("prefTimetable").checked = preferences.timetable_change_notifications !== false;
+            document.getElementById("prefSchoolUpdates").checked = preferences.school_update_notifications !== false;
+            syncTeacherPreferenceControls();
+            const theme = typeof window.getSspaceThemePreference === "function" ? window.getSspaceThemePreference() : localStorage.getItem("sspace-theme") || "system";
+            document.getElementById("teacherThemePreference").value = ["system", "light", "dark"].includes(theme) ? theme : "system";
+          } catch (error) { setTeacherAccountFeedback("teacherPreferencesFeedback", error.message || "Preferences could not be loaded.", "error"); }
+        }
+
+        async function saveTeacherAccountPreferences(event) {
+          event.preventDefault();
+          const button = document.getElementById("teacherSavePreferences");
+          button.disabled = true;
+          setTeacherAccountFeedback("teacherPreferencesFeedback", "Saving preferences...");
+          try {
+            await teacherRequest("/teachers/me/account/preferences", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ in_app_notifications: document.getElementById("prefInApp").checked, assignment_notifications: document.getElementById("prefAssignments").checked, announcement_notifications: document.getElementById("prefAnnouncements").checked, timetable_change_notifications: document.getElementById("prefTimetable").checked, school_update_notifications: document.getElementById("prefSchoolUpdates").checked }) });
+            setTeacherAccountFeedback("teacherPreferencesFeedback", "Notification preferences saved.", "success");
+          } catch (error) { setTeacherAccountFeedback("teacherPreferencesFeedback", error.message || "Preferences could not be saved.", "error"); }
+          finally { button.disabled = false; }
+        }
+
+        function saveTeacherAccountTheme(event) {
+          const mode = event.currentTarget.value;
+          if (typeof window.setSspaceThemePreference === "function") window.setSspaceThemePreference(mode);
+          else localStorage.setItem("sspace-theme", mode);
+        }
+        async function loadTeacherAssignments() {
+          try {
+            const token = localStorage.getItem("token");
+            const response = await fetch(API_URL + "/teachers/me/assignments", {
+              credentials: "include",
+              headers: token ? { Authorization: "Bearer " + token } : {},
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.detail || "Assignments are unavailable.");
+            document.getElementById("teacherAccountRole").textContent = data.teacher_role === "form_teacher" ? "Form teacher" : data.teacher_role === "subject_teacher" ? "Subject teacher" : "Unassigned";
+            document.getElementById("teacherAccountClass").textContent = data.form_class || "—";
+            document.getElementById("teacherAccountSubjects").textContent = (data.subjects || []).join(", ") || "No subjects assigned";
+          } catch (error) {
+            document.getElementById("teacherAccountRole").textContent = "Unavailable";
+            document.getElementById("teacherAccountSubjects").textContent = "Could not load assignments";
+          }
+        }
       } else {
+
         document.querySelector(".dashboard-hero").hidden = true;
         document.getElementById("gettingStartedGrid").hidden = true;
         document.querySelector(".dashboard-tools").hidden = true;
@@ -263,7 +1180,7 @@
         document.getElementById("enrollmentFeedItem").hidden = false;
         if (studentApplication && studentApplication.status === "submitted") {
           document.getElementById("enrollmentFeedMeta").textContent = "Application submitted";
-          document.getElementById("enrollmentFeedText").textContent = "Your application to " + (studentApplication.schoolName || "your selected school") + " is saved on this device.";
+          document.getElementById("enrollmentFeedText").textContent = "Your application to " + (studentApplication.schoolName || "your selected school") + " was submitted and is awaiting school review.";
           document.getElementById("enrollmentFeedLink").textContent = "View application";
         } else {
           if (studentApplication) document.getElementById("enrollmentFeedLink").textContent = "Continue application";
@@ -274,11 +1191,11 @@
         document.getElementById("studentOverviewTitle").textContent = "Welcome, " + name + ".";
         if (studentApplication && studentApplication.status === "submitted") {
           document.getElementById("studentEnrollmentTitle").textContent = "Application submitted";
-          document.getElementById("studentEnrollmentText").textContent = "Your application to " + (studentApplication.schoolName || "your selected school") + " is saved on this device.";
+          document.getElementById("studentEnrollmentText").textContent = "Your application to " + (studentApplication.schoolName || "your selected school") + " was submitted and is awaiting school review.";
           document.getElementById("studentEnrollmentLink").textContent = "View application";
         } else if (studentApplication) {
           document.getElementById("studentEnrollmentTitle").textContent = "Continue your application";
-          document.getElementById("studentEnrollmentText").textContent = "Your application draft is saved on this device.";
+          document.getElementById("studentEnrollmentText").textContent = "Your application draft is saved in this browser.";
           document.getElementById("studentEnrollmentLink").textContent = "Continue application";
         }
         featureTitle.textContent = "Keep learning moving";

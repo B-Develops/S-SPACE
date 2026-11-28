@@ -39,10 +39,10 @@ Use **Set up** beside each checklist item to complete the school profile and aca
 
 ### 3. Start backend
 ```bash
-uvicorn main:app --reload
+uvicorn main:app --reload --port 8001
 ```
 
-Backend runs at: http://localhost:8000
+Backend runs at: http://localhost:8001
 
 ### 4. Test the web app
 Open `mobile/index.html` in your browser (or run a simple HTTP server):
@@ -52,7 +52,7 @@ python -m http.server 5500
 ```
 Then visit: http://localhost:5500/index.html
 
-Keep the backend running separately on port 8000. The onboarding pages call the API at `http://localhost:8000`.
+Keep the backend running separately on port 8001. The onboarding pages call the API at `http://localhost:8001`.
 
 ## Test Accounts
 - Admin: admin@school.com / admin123
@@ -72,6 +72,12 @@ Keep the backend running separately on port 8000. The onboarding pages call the 
 - GET /leaderboard - View leaderboard
 - GET /users - View all users (admin only)
 - GET /schools/me - View the signed-in school administrator's accepted school and setup progress
+- GET /students/me/classes - List the signed-in student's approved class enrollment and assigned subjects
+- GET /students/me/classes/{class_id}/subjects/{subject_id}/materials - Read notes and homework for an assigned subject
+- GET /schools/me/class-materials - List class notes and homework for the signed-in school administrator's school
+- POST /schools/me/class-materials - Publish a note or homework item for a subject assigned to a class
+- PUT /schools/me/class-materials/{material_id} - Edit a published class material
+- DELETE /schools/me/class-materials/{material_id} - Remove a class material
 - PUT /schools/me/profile - Update accepted school details and location
 - POST /schools/me/setup/{section} - Add an academic session, term, level, class, or subject (a level type matching the school type is required)
 - PUT /schools/me/classes/{class_id} - Update a school class name and optional educational level
@@ -116,3 +122,10 @@ After MVP validation, add:
 - Advanced analytics
 - Mobile native app (React Native/Expo)
 - LMS integration
+
+### School administrator verification and document storage
+School administrator accounts must verify their email before creating or submitting an application. Configure the SMTP variables in `backend/.env.example` in the backend process environment; production startup refuses to run without TLS-protected SMTP. The backend does not read `.env` files automatically. Set `APP_PUBLIC_URL` to the public origin serving the `mobile/` pages. If delivery is unavailable in development, the verification page can request a new link after SMTP is configured.
+
+School registration documents (PDF, PNG, or JPEG; 10 MB maximum each) are stored outside the public web root in `APPLICATION_DOCUMENT_STORAGE_DIR` and can only be downloaded by the applicant or an authorized platform reviewer. Use a persistent private volume for this directory in deployed environments.
+
+Platform reviewers can sign in at `login.html?workspace=review`; reviewer access is confirmed by the backend. School admins can follow their submitted application at `application-tracking.html`.

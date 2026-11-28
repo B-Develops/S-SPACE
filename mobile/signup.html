@@ -184,12 +184,14 @@
           if (data.user)
             localStorage.setItem("user", JSON.stringify(data.user));
           showMessage(
-            "Your account is ready. Taking you to the next step…",
+            data.verification_email_sent
+              ? "Your account is ready. Check your email to verify your address."
+              : "Your account was created, but verification email delivery failed. You can request another email on the next page.",
             "success",
           );
           window.location.assign(
             role === "school"
-              ? "school-wizard.html"
+              ? "verify-email.html"
               : role === "student"
                 ? "student-onboarding.html"
                 : "dashboard.html",

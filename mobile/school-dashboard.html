@@ -1725,16 +1725,29 @@
       .teacher-form .field {
         margin: 0;
       }
+      .teacher-assignment-fields {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .teacher-assignment-fields .field { min-width: 0; }
+      .teacher-assignment-fields select[multiple] { min-height: 112px; }
+      #teacherFormClassField[hidden] { display: none; }
+      #sendTeacherInviteButton { grid-column: 1 / -1; }
       .teacher-results {
         display: grid;
         gap: 9px;
       }
-      .teacher-row {
-        display: flex;
-        min-width: 0;
+      .teacher-column-head, .teacher-row {
+        display: grid;
+        grid-template-columns: minmax(150px, 1.2fr) minmax(105px, .8fr) minmax(100px, .8fr) minmax(130px, 1fr) minmax(135px, 1fr);
         align-items: center;
-        justify-content: space-between;
-        gap: 14px;
+        gap: 12px;
+      }
+      .teacher-column-head { padding: 0 16px 2px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+      .teacher-row {
+        min-width: 0;
         padding: 15px 16px;
         border: 1px solid var(--line);
         border-radius: 10px;
@@ -1756,14 +1769,21 @@
         font-size: 12px;
       }
       .teacher-row-meta {
-        flex: 0 0 auto;
         color: var(--muted);
         font-size: 11px;
-        text-align: right;
       }
+      .teacher-assignment-column { min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+      .teacher-assignment-column small { display: none; color: var(--muted); font-size: 10px; }
+      .teacher-assignment-column strong { font-weight: 650; }
+      .teacher-assignment-edit { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+      .teacher-assignment-edit[hidden] { display: none; }
+      .teacher-assignment-edit .field { min-width: 0; margin: 0; }
+      .teacher-assignment-edit select[multiple] { min-height: 90px; }
+      .teacher-assignment-edit-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; }
       .teacher-row-actions {
         display: flex;
-        flex: 0 0 auto;
+        grid-column: 1 / -1;
+        justify-content: flex-end;
         gap: 8px;
       }
       .teacher-revoke {
@@ -2646,13 +2666,20 @@
         .teacher-form {
           grid-template-columns: 1fr;
         }
+        .teacher-assignment-fields {
+          grid-template-columns: 1fr;
+        }
+        .teacher-assignment-edit { grid-template-columns: 1fr; }
         .teacher-form .button {
           width: 100%;
         }
+        .teacher-column-head { display: none; }
         .teacher-row {
-          align-items: flex-start;
-          flex-wrap: wrap;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: start;
         }
+        .teacher-identity { grid-column: 1 / -1; }
+        .teacher-assignment-column small { display: block; margin-bottom: 3px; }
         .teacher-row-meta {
           text-align: left;
         }
@@ -3002,6 +3029,12 @@
                       <span class="nav-icon" aria-hidden="true">SU</span
                       ><span>Subjects</span>
                     </button>
+                  </li>
+                  <li>
+                    <a class="nav-link" href="school-materials.html">
+                      <span class="nav-icon" aria-hidden="true">MT</span
+                      ><span>Class materials</span>
+                    </a>
                   </li>
                   <li>
                     <button class="nav-link" type="button" data-page="sessions">
@@ -4542,7 +4575,7 @@
                   <h1 id="teachersTitle">Teachers</h1>
                   <p>
                     Invite teachers to activate a membership at this school.
-                    Class and subject assignment is not available here.
+                    Set each teacher’s role and teaching assignments.
                   </p>
                   <p>
                     No email is sent when you create or regenerate an
@@ -4579,6 +4612,23 @@
                     autocomplete="email"
                     placeholder="teacher@school.org"
                 /></label>
+                <div class="teacher-assignment-fields">
+                  <label class="field" for="teacherRoleSelect"><span>Teacher role</span>
+                    <select class="form-control" id="teacherRoleSelect" name="teacher_role" required>
+                      <option value="subject_teacher">Subject teacher</option>
+                      <option value="form_teacher">Form teacher</option>
+                    </select>
+                  </label>
+                  <label class="field" id="teacherFormClassField" for="teacherFormClass" hidden><span>Form class</span>
+                    <select class="form-control" id="teacherFormClass" name="form_class_id" disabled>
+                      <option value="">Choose a class</option>
+                    </select>
+                  </label>
+                  <label class="field" for="teacherSubjectIds"><span>Subject(s)</span>
+                    <select class="form-control" id="teacherSubjectIds" name="subject_ids" multiple size="4" aria-describedby="teacherSubjectsHint"></select>
+                    <small class="field-hint" id="teacherSubjectsHint">Select all subjects assigned to this teacher. Leave blank if none are set up yet.</small>
+                  </label>
+                </div>
                 <button
                   class="button"
                   id="sendTeacherInviteButton"
@@ -4661,6 +4711,9 @@
                 aria-live="assertive"
                 hidden
               ></div>
+              <div class="teacher-column-head" aria-hidden="true" hidden>
+                <span>Teacher</span><span>Role</span><span>Form class</span><span>Subject(s)</span><span>Status</span>
+              </div>
               <div
                 class="teacher-results"
                 id="teacherResults"
@@ -4768,6 +4821,7 @@
         query: "",
         pending: [],
         registered: [],
+        options: { classes: [], subjects: [] },
         loaded: false,
         loading: false,
         error: "",
@@ -7907,7 +7961,17 @@
               ? application.requested_class.name
               : "no class");
           identity.append(name, email, phone, meta);
-
+          if (application.date_of_birth) {
+            const dateOfBirth = document.createElement("p");
+            dateOfBirth.textContent = "Date of birth: " + new Date(application.date_of_birth + "T00:00:00").toLocaleDateString();
+            identity.append(dateOfBirth);
+          }
+          if (application.note) {
+            const note = document.createElement("p");
+            note.className = "pending-note";
+            note.textContent = "Note: " + application.note;
+            identity.append(note);
+          }
           const review = document.createElement("div");
           review.className = "pending-review";
           const classLabel = document.createElement("label");
@@ -8054,9 +8118,9 @@
           await loadStudentWorkspace();
           if (decision === "approve") {
             setStudentsFeedback(
-              "Application approved and assigned to " +
-                result.class_name +
-                ". Share the one-time setup token with the student to choose a password.",
+              result.activation_token
+                ? "Application approved and assigned to " + result.class_name + ". Share the one-time setup token with the student to choose a password."
+                : "Application approved and assigned to " + result.class_name + ". The student's existing account is now linked to this school.",
               "success",
               result.activation_token,
             );
@@ -8240,8 +8304,51 @@
         renderTeacherResults();
       }
 
+      function renderTeacherAssignmentOptions() {
+        const classSelect = document.getElementById("teacherFormClass");
+        const subjectSelect = document.getElementById("teacherSubjectIds");
+        const selectedClass = classSelect.value;
+        const selectedSubjects = new Set(
+          Array.from(subjectSelect.selectedOptions, (option) => option.value),
+        );
+        classSelect.replaceChildren(new Option("Choose a class", ""));
+        (teacherState.options.classes || []).forEach((schoolClass) => {
+          const option = new Option(schoolClass.name, schoolClass.id);
+          option.selected = schoolClass.id === selectedClass;
+          classSelect.add(option);
+        });
+        subjectSelect.replaceChildren();
+        (teacherState.options.subjects || []).forEach((subject) => {
+          const option = new Option(subject.name, subject.id);
+          option.selected = selectedSubjects.has(subject.id);
+          subjectSelect.add(option);
+        });
+        const formTeacherOption = document.querySelector(
+          '#teacherRoleSelect option[value="form_teacher"]',
+        );
+        formTeacherOption.disabled = !(teacherState.options.classes || []).length;
+      }
+
+      function updateTeacherFormRole() {
+        const isFormTeacher =
+          document.getElementById("teacherRoleSelect").value === "form_teacher";
+        const classField = document.getElementById("teacherFormClassField");
+        const classSelect = document.getElementById("teacherFormClass");
+        classField.hidden = !isFormTeacher;
+        classSelect.disabled = !isFormTeacher;
+        classSelect.required = isFormTeacher;
+        if (!isFormTeacher) classSelect.value = "";
+      }
+
       function teacherMatches(teacher) {
-        return [teacher.first_name, teacher.last_name, teacher.email].some(
+        return [
+          teacher.first_name,
+          teacher.last_name,
+          teacher.email,
+          teacher.teacher_role,
+          teacher.form_class,
+          ...(teacher.subjects || []),
+        ].some(
           (value) =>
             String(value || "")
               .toLocaleLowerCase()
@@ -8256,9 +8363,109 @@
         return empty;
       }
 
+      function createTeacherAssignmentEditor(teacher) {
+        const form = document.createElement("form");
+        form.className = "teacher-assignment-edit";
+        form.hidden = true;
+        const roleField = document.createElement("label");
+        roleField.className = "field";
+        roleField.append(document.createElement("span"));
+        roleField.lastChild.textContent = "Teacher role";
+        const roleSelect = document.createElement("select");
+        roleSelect.className = "form-control";
+        roleSelect.required = true;
+        roleSelect.add(new Option("Subject teacher", "subject_teacher"));
+        roleSelect.add(new Option("Form teacher", "form_teacher"));
+        roleSelect.value = teacher.teacher_role === "form_teacher" ? "form_teacher" : "subject_teacher";
+        roleField.appendChild(roleSelect);
+
+        const classField = document.createElement("label");
+        classField.className = "field";
+        const classLabel = document.createElement("span");
+        classLabel.textContent = "Form class";
+        classField.appendChild(classLabel);
+        const classSelect = document.createElement("select");
+        classSelect.className = "form-control";
+        classSelect.add(new Option("Choose a class", ""));
+        (teacherState.options.classes || []).forEach((schoolClass) => {
+          classSelect.add(new Option(schoolClass.name, schoolClass.id));
+        });
+        classSelect.value = teacher.form_class_id || "";
+        classField.appendChild(classSelect);
+
+        const subjectsField = document.createElement("label");
+        subjectsField.className = "field";
+        const subjectsLabel = document.createElement("span");
+        subjectsLabel.textContent = "Subject(s)";
+        subjectsField.appendChild(subjectsLabel);
+        const subjectsSelect = document.createElement("select");
+        subjectsSelect.className = "form-control";
+        subjectsSelect.multiple = true;
+        subjectsSelect.size = 4;
+        const selectedSubjects = new Set(teacher.subject_ids || []);
+        (teacherState.options.subjects || []).forEach((subject) => {
+          const option = new Option(subject.name, subject.id);
+          option.selected = selectedSubjects.has(subject.id);
+          subjectsSelect.add(option);
+        });
+        subjectsField.appendChild(subjectsSelect);
+
+        const actions = document.createElement("div");
+        actions.className = "teacher-assignment-edit-actions";
+        const save = document.createElement("button");
+        save.type = "submit";
+        save.className = "button";
+        save.textContent = "Save assignments";
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "button secondary";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", () => { form.hidden = true; });
+        actions.append(save, cancel);
+
+        function syncClassField() {
+          const isFormTeacher = roleSelect.value === "form_teacher";
+          classField.hidden = !isFormTeacher;
+          classSelect.disabled = !isFormTeacher;
+          classSelect.required = isFormTeacher;
+          if (!isFormTeacher) classSelect.value = "";
+        }
+        roleSelect.addEventListener("change", syncClassField);
+        syncClassField();
+        form.append(roleField, classField, subjectsField, actions);
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!form.reportValidity()) return;
+          save.disabled = true;
+          try {
+            await teacherApi("/staff/teachers/" + encodeURIComponent(teacher.id) + "/assignment", {
+              method: "PUT",
+              body: JSON.stringify({
+                teacher_role: roleSelect.value,
+                form_class_id: classSelect.value || null,
+                subject_ids: Array.from(subjectsSelect.selectedOptions, (option) => option.value),
+              }),
+            });
+            teacherState.feedback = { message: "Teacher assignments updated.", kind: "success" };
+            await loadTeacherWorkspace();
+          } catch (error) {
+            teacherState.feedback = {
+              message: error && error.message ? error.message : "Teacher assignments could not be updated.",
+              kind: "error",
+            };
+            renderTeachers();
+          } finally {
+            save.disabled = false;
+          }
+        });
+        return form;
+      }
+
       function renderTeacherResults() {
         const container = document.getElementById("teacherResults");
+        const columns = document.querySelector(".teacher-column-head");
         container.replaceChildren();
+        columns.hidden = true;
         if (teacherState.loading) return;
         if (teacherState.error) {
           const retry = document.createElement("button");
@@ -8286,6 +8493,7 @@
           );
           return;
         }
+        columns.hidden = false;
         filtered.forEach((teacher) => {
           const row = document.createElement("article");
           row.className = "teacher-row";
@@ -8309,6 +8517,34 @@
             phone.textContent = teacher.phone;
             identity.appendChild(phone);
           }
+          const roleColumn = document.createElement("div");
+          roleColumn.className = "teacher-assignment-column";
+          const roleLabel = document.createElement("small");
+          roleLabel.textContent = "Role";
+          const roleValue = document.createElement("strong");
+          roleValue.textContent = teacher.teacher_role === "form_teacher"
+            ? "Form teacher"
+            : teacher.teacher_role === "subject_teacher"
+              ? "Subject teacher"
+              : "Unassigned";
+          roleColumn.append(roleLabel, roleValue);
+
+          const classColumn = document.createElement("div");
+          classColumn.className = "teacher-assignment-column";
+          const classLabel = document.createElement("small");
+          classLabel.textContent = "Form class";
+          const classValue = document.createElement("strong");
+          classValue.textContent = teacher.form_class || "—";
+          classColumn.append(classLabel, classValue);
+
+          const subjectsColumn = document.createElement("div");
+          subjectsColumn.className = "teacher-assignment-column";
+          const subjectsLabel = document.createElement("small");
+          subjectsLabel.textContent = "Subject(s)";
+          const subjectsValue = document.createElement("strong");
+          subjectsValue.textContent = (teacher.subjects || []).join(", ") || "—";
+          subjectsColumn.append(subjectsLabel, subjectsValue);
+
           const meta = document.createElement("span");
           meta.className = "teacher-row-meta";
           meta.textContent =
@@ -8318,7 +8554,7 @@
                 " · Expires " +
                 formatSubmittedDate(teacher.expires_at)
               : "Joined " + formatSubmittedDate(teacher.joined_at);
-          row.append(identity, meta);
+          row.append(identity, roleColumn, classColumn, subjectsColumn, meta);
           if (teacherState.view === "pending") {
             const actions = document.createElement("div");
             actions.className = "teacher-row-actions";
@@ -8392,6 +8628,20 @@
             );
             actions.append(copy, revoke);
             row.appendChild(actions);
+          } else {
+            const actions = document.createElement("div");
+            actions.className = "teacher-row-actions";
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "button secondary";
+            edit.textContent = "Edit assignments";
+            edit.addEventListener("click", () => {
+              editor.hidden = !editor.hidden;
+              edit.textContent = editor.hidden ? "Edit assignments" : "Close editor";
+            });
+            const editor = createTeacherAssignmentEditor(teacher);
+            actions.appendChild(edit);
+            row.append(actions, editor);
           }
           container.appendChild(row);
         });
@@ -8428,6 +8678,8 @@
           const records = await teacherApi("/staff/teachers");
           teacherState.pending = records.pending || [];
           teacherState.registered = records.registered || [];
+          teacherState.options = records.options || { classes: [], subjects: [] };
+          renderTeacherAssignmentOptions();
           teacherState.loaded = true;
         } catch (error) {
           teacherState.error =
@@ -8483,9 +8735,16 @@
         .addEventListener("click", () => {
           const form = document.getElementById("teacherInviteForm");
           form.hidden = !form.hidden;
-          if (!form.hidden)
+          if (!form.hidden) {
+            if (!teacherState.loaded && !teacherState.loading) loadTeacherWorkspace();
+            renderTeacherAssignmentOptions();
+            updateTeacherFormRole();
             document.getElementById("teacherInviteEmail").focus();
+          }
         });
+      document
+        .getElementById("teacherRoleSelect")
+        .addEventListener("change", updateTeacherFormRole);
       document
         .getElementById("refreshTeachersButton")
         .addEventListener("click", loadTeacherWorkspace);
@@ -8526,13 +8785,19 @@
           try {
             const result = await teacherApi("/staff/invite", {
               method: "POST",
-              body: JSON.stringify({ email: new FormData(form).get("email") }),
+              body: JSON.stringify({
+                email: new FormData(form).get("email"),
+                teacher_role: new FormData(form).get("teacher_role"),
+                form_class_id: new FormData(form).get("form_class_id") || null,
+                subject_ids: new FormData(form).getAll("subject_ids"),
+              }),
             });
             const invitationUrl = new URL(
               "teacher-invite.html#token=" + encodeURIComponent(result.token),
               window.location.href,
             ).toString();
             form.reset();
+            updateTeacherFormRole();
             form.hidden = true;
             teacherState.feedback = {
               message: "Teacher invitation created for " + result.email + ".",

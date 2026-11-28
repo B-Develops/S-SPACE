@@ -1,43 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Application Tracking</title>
-<style>
-  body { font-family: -apple-system, sans-serif; margin: 0; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: white; }
-  .container { max-width: 700px; margin: 0 auto; background: rgba(255,255,255,0.15); padding: 24px; border-radius: 10px; }
-  .status { display: inline-block; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,0.2); }
-  .msg { margin: 6px 0; padding: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; }
-  button { padding: 8px 14px; cursor: pointer; background: white; color: #764ba2; border: none; border-radius: 8px; font-weight: 600; }
-</style>
-</head>
-<body>
-<div class="container">
-  <h2>Application Tracking</h2>
-  <div id="info"></div>
-  <h3>Messages</h3>
-  <div id="msgs"></div>
-  <button onclick="resubmit()">Resubmit (if corrections requested)</button>
-</div>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>School application · S-SPACE</title><script src="theme.js?v=2"></script><link rel="stylesheet" href="onboarding.css?v=8"><style>
+.tracking{max-width:900px;padding:30px 0 70px}.tracking-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);margin:18px 0}.tracking-head{display:flex;justify-content:space-between;align-items:start;gap:18px;flex-wrap:wrap}.tracking-status{padding:7px 12px;border-radius:999px;background:var(--surface-muted);text-transform:capitalize}.tracking-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.tracking-grid p{margin:4px 0;color:var(--muted)}.tracking-list{padding-left:20px}.tracking-list li{margin:10px 0}.tracking-actions{display:flex;gap:10px;flex-wrap:wrap}.tracking-message{padding:12px;border-radius:8px;background:var(--surface-muted);margin:14px 0}.tracking-review{border-top:1px solid var(--line);padding:14px 0}.tracking-review p{white-space:pre-wrap}.tracking-error{color:var(--danger)}
+</style></head>
+<body><header class="site-header shell"><a class="brand" href="register-school.html"><span class="brand-mark" aria-hidden="true">S·S</span>S-SPACE</a><a class="button secondary" href="login.html">Sign in</a></header>
+<main class="shell tracking"><p class="eyebrow">School administrator onboarding</p><h1>Application tracking</h1><p class="muted">Review your submission status, supporting files, and messages from the S-SPACE review team.</p><div id="status" class="tracking-message" role="status" aria-live="polite">Loading your application…</div><section id="applicationCard" class="tracking-card" hidden><div class="tracking-head"><div><p class="eyebrow" id="reference"></p><h2 id="schoolName"></h2><p id="applicant"></p></div><span class="tracking-status" id="applicationStatus"></span></div><div class="tracking-grid" id="schoolDetails"></div><h3>Supporting documents</h3><ul class="tracking-list" id="documents"></ul><div class="tracking-actions"><a class="button secondary" id="editLink" href="school-wizard.html" hidden>Edit application</a><button class="button" id="resubmitButton" type="button" hidden>Resubmit for review</button></div><h3>Review messages</h3><div id="reviews"></div></section></main>
 <script>
-const API='http://localhost:8000';
-const token=localStorage.getItem('token');
-const appId=localStorage.getItem('appId');
-async function load(){
-  const r=await fetch(API+'/applications/'+appId,{headers:{'Authorization':'Bearer '+token}});
-  const j=await r.json();
-  document.getElementById('info').innerHTML=`<p><b>Reference:</b> ${j.reference}</p><p><b>Status:</b> <span class="status">${j.status}</span></p><p><b>Submitted:</b> ${j.submitted_at||'-'}</p>`;
-  const r2=await fetch(API+'/applications/'+appId+'/reviews',{headers:{'Authorization':'Bearer '+token}});
-  const reviews=await r2.json();
-  document.getElementById('msgs').innerHTML=reviews.map(x=>`<div class="msg"><b>${x.action}</b>: ${x.message||''} <small>${x.reviewed_at||''}</small></div>`).join('')||'No messages.';
-}
-async function resubmit(){
-  const r=await fetch(API+'/applications/'+appId+'/submit',{method:'POST',headers:{'Authorization':'Bearer '+token}});
-  const j=await r.json();
-  alert(JSON.stringify(j)); load();
-}
-load();
-</script>
-</body>
-</html>
+const API_URL="http://localhost:8001";const token=localStorage.getItem("token");let appId=localStorage.getItem("appId");try{const user=JSON.parse(localStorage.getItem("user")||"null");if(!appId&&user&&user.id)appId=localStorage.getItem("schoolApplication:"+user.id)}catch{}
+const $=id=>document.getElementById(id);const statusBox=$("status");let currentApplication=null;
+async function api(path,options={}){const response=await fetch(API_URL+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||"The request could not be completed.");return data}
+function addDetail(label,value){if(!value)return;const p=document.createElement("p");p.textContent=label+": "+value;$("schoolDetails").append(p)}
+async function downloadDocument(doc){const response=await fetch(API_URL+doc.url,{headers:{Authorization:"Bearer "+token}});if(!response.ok)throw new Error("Document download failed.");const url=URL.createObjectURL(await response.blob());const link=document.createElement("a");link.href=url;link.download=doc.name;link.click();URL.revokeObjectURL(url)}
+async function load(){if(!token||!appId){statusBox.textContent="Sign in with the school administrator account used to submit the application.";return}try{const app=await api("/applications/"+encodeURIComponent(appId));currentApplication=app;$("applicationCard").hidden=false;statusBox.hidden=true;$("reference").textContent="Reference "+app.application_reference;$("applicationStatus").textContent=(app.status||"unknown").replaceAll("_"," ");$("schoolName").textContent=(app.form_data||{}).name||"School application";const user=JSON.parse(localStorage.getItem("user")||"{}");$("applicant").textContent=[user.first_name,user.last_name,user.email].filter(Boolean).join(" · ");$("schoolDetails").replaceChildren();addDetail("School type",app.form_data.school_type);addDetail("Ownership",app.form_data.ownership_type);addDetail("Location",[app.form_data.city,app.form_data.state,app.form_data.country].filter(Boolean).join(", "));const docs=$("documents");docs.replaceChildren();(app.documents||[]).forEach(doc=>{const row=document.createElement("li");const button=document.createElement("button");button.type="button";button.className="button secondary";button.textContent="Download "+doc.name;button.addEventListener("click",()=>downloadDocument(doc).catch(e=>{statusBox.hidden=false;statusBox.textContent=e.message}));row.append(button,document.createTextNode(" · "+doc.document_type.replaceAll("_"," ")));docs.append(row)});if(!docs.childElementCount){const empty=document.createElement("li");empty.textContent="No supporting documents attached.";docs.append(empty)}const editable=["draft","changes_requested"].includes(app.status);$("editLink").hidden=!editable;$("resubmitButton").hidden=app.status!=="changes_requested";const reviews=await api("/applications/"+encodeURIComponent(appId)+"/reviews");const reviewList=$("reviews");reviewList.replaceChildren();reviews.forEach(item=>{const article=document.createElement("article");article.className="tracking-review";const title=document.createElement("strong");title.textContent=(item.action||"Update").replaceAll("_"," ");const copy=document.createElement("p");copy.textContent=item.message||"No message was provided.";const date=document.createElement("small");date.textContent=item.reviewed_at?new Date(item.reviewed_at).toLocaleString():"";article.append(title,copy,date);reviewList.append(article)});if(!reviews.length)reviewList.textContent="No review messages yet."}catch(error){statusBox.textContent=error.message;statusBox.classList.add("tracking-error")}}
+$("resubmitButton").addEventListener("click",async()=>{const button=$("resubmitButton");button.disabled=true;try{await api("/applications/"+encodeURIComponent(appId)+"/submit",{method:"POST"});statusBox.hidden=false;statusBox.textContent="Your application has been resubmitted for review.";await load()}catch(error){statusBox.hidden=false;statusBox.textContent=error.message}finally{button.disabled=false}});load();
+</script></body></html>

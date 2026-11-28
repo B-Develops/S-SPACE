@@ -243,5 +243,77 @@ class StudentEnrollmentTests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 403)
 
 
+    def create_student(self, email="self.student@example.com"):
+        student = models.User(email=email, password_hash="unused", first_name="Self", last_name="Applicant", role="student")
+        self.session.add(student)
+        self.session.commit()
+        return student
+
+    def test_signed_in_student_application_saves_details_and_is_visible_to_school(self):
+        from datetime import date
+        student = self.create_student()
+        created = main.create_my_student_application(
+            schemas.StudentSelfApplicationCreate(school_id=self.school.id, requested_class_id=self.class_a.id, date_of_birth=date(2012, 4, 5), note="Please consider my transfer."),
+            student, self.session,
+        )
+        application = self.session.query(models.StudentEnrollment).filter_by(id=created["id"]).one()
+        self.assertEqual(application.user_id, student.id)
+        self.assertEqual(application.date_of_birth.isoformat(), "2012-04-05")
+        self.assertEqual(application.note, "Please consider my transfer.")
+        self.assertEqual(application.requested_class_id, self.class_a.id)
+        pending = main.list_pending_students(self.admin, self.session)
+        self.assertEqual(pending[0]["note"], "Please consider my transfer.")
+        self.assertEqual(pending[0]["date_of_birth"].isoformat(), "2012-04-05")
+
+    def test_approval_links_the_existing_student_account(self):
+        student = self.create_student()
+        created = main.create_my_student_application(schemas.StudentSelfApplicationCreate(school_id=self.school.id), student, self.session)
+        approved = main.approve_student_application(created["id"], schemas.StudentEnrollmentApproval(class_id=self.class_a.id), self.admin, self.session)
+        self.assertTrue(approved["account_linked"])
+        self.assertIsNone(approved["activation_token"])
+        self.assertEqual(approved["user_id"], student.id)
+        self.assertEqual(self.session.query(models.User).filter_by(email=student.email).count(), 1)
+        membership = self.session.query(models.SchoolMembership).filter_by(user_id=student.id, school_id=self.school.id).one()
+        self.assertTrue(membership.is_active)
+        self.assertEqual(membership.role.name, "student")
+        self.assertEqual(main.list_registered_students(self.admin, self.session)[0]["email"], student.email)
+
+    def test_student_can_cancel_and_reapply_using_the_same_application(self):
+        student = self.create_student()
+        created = main.create_my_student_application(schemas.StudentSelfApplicationCreate(school_id=self.school.id), student, self.session)
+        other_student = self.create_student("other.student@example.com")
+        with self.assertRaises(main.HTTPException) as raised:
+            main.cancel_my_student_application(created["id"], other_student, self.session)
+        self.assertEqual(raised.exception.status_code, 404)
+        self.assertEqual(main.cancel_my_student_application(created["id"], student, self.session)["status"], "cancelled")
+        self.assertEqual(main.list_pending_students(self.admin, self.session), [])
+        with self.assertRaises(main.HTTPException) as raised:
+            main.cancel_my_student_application(created["id"], student, self.session)
+        self.assertEqual(raised.exception.status_code, 409)
+        reapplication = main.create_my_student_application(schemas.StudentSelfApplicationCreate(school_id=self.school.id, requested_class_id=self.class_b.id), student, self.session)
+        self.assertEqual(reapplication["id"], created["id"])
+        self.assertEqual(reapplication["status"], "pending")
+        self.assertEqual(self.session.query(models.StudentEnrollment).filter_by(user_id=student.id).count(), 1)
+
+    def test_self_application_rejects_nonstudent_future_date_and_foreign_class(self):
+        from datetime import date, timedelta
+        with self.assertRaises(main.HTTPException) as raised:
+            main.create_my_student_application(schemas.StudentSelfApplicationCreate(school_id=self.school.id), self.admin, self.session)
+        self.assertEqual(raised.exception.status_code, 403)
+        student = self.create_student()
+        with self.assertRaises(main.HTTPException) as raised:
+            main.create_my_student_application(schemas.StudentSelfApplicationCreate(school_id=self.school.id, date_of_birth=date.today() + timedelta(days=1)), student, self.session)
+        self.assertEqual(raised.exception.status_code, 422)
+        with self.assertRaises(main.HTTPException) as raised:
+            main.create_my_student_application(schemas.StudentSelfApplicationCreate(school_id=self.school.id, requested_class_id=self.other_class.id), student, self.session)
+        self.assertEqual(raised.exception.status_code, 400)
+
+    def test_school_directory_only_lists_approved_schools_and_their_classes(self):
+        directory = main.list_school_directory(self.session)
+        school = next(item for item in directory if item["id"] == self.school.id)
+        self.assertEqual(school["classes"], [{"id": self.class_a.id, "name": "Primary 1"}, {"id": self.class_b.id, "name": "Primary 2"}])
+        self.other_school.status = "pending"
+        self.session.commit()
+        self.assertNotIn(self.other_school.id, {item["id"] for item in main.list_school_directory(self.session)})
 if __name__ == "__main__":
     unittest.main()

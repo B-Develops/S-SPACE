@@ -78,7 +78,16 @@
         localStorage.setItem("user", JSON.stringify(user));
         if (data.access_token) localStorage.setItem("token", data.access_token);
         if (data.refresh_token) localStorage.setItem("refreshToken", data.refresh_token);
-        if (role === "school") {
+        if (new URLSearchParams(location.search).get("workspace") === "review") {
+          const reviewAccess = await fetch(API_URL + "/admin/stats", { headers: { Authorization: "Bearer " + data.access_token } });
+          if (!reviewAccess.ok) throw new Error("This account does not have platform reviewer access.");
+          window.location.assign("platform-review.html");
+          return;
+        }        if (role === "school") {
+          if (user.email_verified === false) {
+            window.location.assign("verify-email.html");
+            return;
+          }
           const schoolResponse = await fetch(API_URL + "/schools/me", {
             headers: { Authorization: "Bearer " + data.access_token }
           });
@@ -86,11 +95,20 @@
             window.location.assign("school-dashboard.html");
             return;
           }
-          if (schoolResponse.status !== 404) {
-            const result = await schoolResponse.json().catch(() => ({}));
-            throw new Error(result.detail || "We couldn't check your school setup. Please try again.");
+          const applicationsResponse = await fetch(API_URL + "/applications", {
+            headers: { Authorization: "Bearer " + data.access_token }
+          });
+          if (!applicationsResponse.ok) throw new Error("We couldn't load your school applications. Please try again.");
+          const applications = await applicationsResponse.json().catch(() => []);
+          const application = applications[applications.length - 1];
+          if (application) {
+            localStorage.setItem("appId", application.id);
+            localStorage.setItem("schoolApplication:" + user.id, application.id);
+            localStorage.setItem("schoolApplicationOwner", user.id);
+            window.location.assign(["draft", "changes_requested"].includes(application.status) ? "school-wizard.html" : "application-tracking.html");
+          } else {
+            window.location.assign("school-wizard.html");
           }
-          window.location.assign("school-wizard.html");
           return;
         }
         window.location.assign("dashboard.html");
